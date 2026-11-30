@@ -104,8 +104,8 @@ function pintar() {
   const tipos = ORDEN_PLAN.filter(t => planes.some(p => p.tipo === t)).concat([...new Set(planes.map(p => p.tipo))].filter(t => ORDEN_PLAN.indexOf(t) < 0));
   const destCom = e => e.id === 'COE-APTW' ? 'index.html' : 'red.html';
   app.innerHTML = aviso + ayuda()
-    + (com.length ? `<div class="grupo-tit"><span class="ms">groups</span>Comités y COE</div><div class="rejilla">${com.map(e => tar(destCom(e), e.id === 'COE-APTW' ? 'tsunami' : 'local_hospital', e.id === 'COE-APTW' ? '#0B4F6C' : '#37474F',
-        e.id === 'COE-APTW' ? 'Comité de crisis El Niño' : e.nombre, e.id === 'COE-APTW' ? 'COEsp de Trelew y Área Programática · por subcomisiones' : (e.hospital || ''), e.funcion, `data-id="${E(e.id)}"`)).join('')}</div>` : '')
+    + (com.length ? `<div class="grupo-tit"><span class="ms">groups</span>Comités y COE</div><div class="rejilla">${com.map(e => tar(destCom(e), e.id === 'COE-APTW' ? 'tsunami' : 'local_hospital', e.id === 'COE-APTW' ? '#0B4F6C' : '#1F4E79',
+        e.id === 'COE-APTW' ? 'Comité de crisis El Niño' : e.nombre, e.id === 'COE-APTW' ? 'COEsp de Trelew y Área Programática · por subcomisiones' : 'Comité de emergencia del hospital · reuniones y documentos', e.funcion, `data-id="${E(e.id)}"`)).join('')}</div>` : '')
     + (tipos.length ? `<div class="grupo-tit"><span class="ms">assignment</span>Planes · por tipo</div><div class="rejilla">${tipos.map(t => { const n = new Set(planes.filter(p => p.tipo === t).map(p => p.hospital)).size;
         return tar('#tipo=' + encodeURIComponent(t), ICO[t] || 'assignment', COLOR[t] || '#37474F', t, n + (n === 1 ? ' hospital' : ' hospitales'), ''); }).join('')}</div>` : '')
     + (herr.length ? `<div class="grupo-tit"><span class="ms">construction</span>Herramientas OPS/OMS</div><div class="rejilla">${herr.map(e => { const x = HERR[e.id] || ['index.html', 'build', '#37474F', ''];
