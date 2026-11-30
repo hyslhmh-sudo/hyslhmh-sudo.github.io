@@ -858,6 +858,21 @@ function pintar() {
     $('#rejilla').innerHTML = `<div class="tarjeta" style="padding:18px 20px"><b>Tu acceso se habilita el ${E(u.habilitadoDesde)} h.</b><p style="margin:.5em 0 0">Hasta entonces solo podés completar <b>Mis datos</b> (tocá tu nombre, arriba). Las secciones de la app se van a ver a partir de esa fecha.</p></div>`;
     return;
   }
+  // 30/11/2026 · Base maestra · espacios (Belén: «quien solo participa en un plan o comité entra enseguida a lo autorizado; quien participa
+  // en varios elige de las tarjetas»). Este inicio es el Comité de crisis El Niño. Si la persona participa en más de un espacio (sin contar las
+  // herramientas) y todavía no eligió ninguno en este equipo, va a «Mis espacios». La app recuerda el último espacio elegido.
+  let espHtml = '';
+  if (u && !S.DEMO) {
+    const c = S.store.get('esp.cache', null), vale = c && c.tk === S.sesion.token();
+    if (!vale || Date.now() - (c.t || 0) > 600000) S.api('espacios', {}).then(r => { if (r && r.ok) { S.store.set('esp.cache', { tk: S.sesion.token(), t: Date.now(), r: r }); if (!vale) pintar(); } }).catch(() => {});
+    if (vale) {
+      const L = (c.r.espacios || []).filter(e => !/^herramienta/i.test(e.clase));
+      const ult = S.store.get('esp.ultimo', '');
+      if (L.length > 1 && !ult && !(S.sesion.enVista && S.sesion.enVista())) { location.replace('espacios.html'); return; }
+      if (L.length === 1 && L[0].id !== 'COE-APTW' && !ult) { S.store.set('esp.ultimo', L[0].id); location.replace(/^plan/i.test(L[0].clase) ? 'espacios.html#tipo=' + encodeURIComponent(L[0].tipo) + '&h=' + encodeURIComponent(L[0].hospital) : 'red.html'); return; }
+      if (L.length > 1) espHtml = `<div class="tarjeta no-imp" style="display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:6px"><span class="ms">tsunami</span><span style="flex:1"><b>Comité de crisis El Niño</b> · estás en este espacio</span><a href="espacios.html" style="font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px"><span class="ms">swap_horiz</span>Cambiar de espacio</a></div>`;
+    }
+  }
   alertasSmn(u, admin); // 13/11/2026 · alertas del SMN para todos los que ingresan
   if (S.notasBoton) S.notasBoton();
   // 14/11/2026 · «Abrió la app»: una vez por día y por equipo se avisa al servidor (que anota una vez por persona por día). No en «Ver como».
@@ -892,7 +907,7 @@ function pintar() {
   const sec = s => { const L = s[4].map(visible).filter(Boolean); return L.length ? `<div class="grupo-tit"${s[2] ? ` style="color:${s[2]}!important"` : ''}><span class="ms"${s[3] ? ` style="color:${s[3]}!important"` : ''}>${s[0]}</span>${E(s[1])}</div><div class="fila dos">${L.map(grande).join('')}</div>` : ''; };
     // 23/11/2026 · «Evolución del evento» va arriba de todo (tarjeta que abre elnino.html).
   const evolHtml = g('evol').length ? `<div class="grupo-tit"><span class="ms">monitoring</span>Evolución del evento</div>` + g('evol').map(m => enlaceGrande(m, m.bg)).join('') : '';
-  $('#rejilla').innerHTML = recHtml + evolHtml + SC_INI.map(sec).join('')
+  $('#rejilla').innerHTML = espHtml + recHtml + evolHtml + SC_INI.map(sec).join('')
     + (g('fuentes').length ? `<div class="grupo-tit"><span class="ms">menu_book</span>Fuentes · bibliografía, normativa, links y cursos</div>` : '') + g('fuentes').map(m => enlaceGrande(m, m.bg)).join('');
 }
 $('#fIng').addEventListener('submit', async ev => {
