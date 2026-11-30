@@ -76,7 +76,7 @@ footer{text-align:center;padding:10px 16px 28px}footer img{width:66.67%;min-widt
 'use strict';
 const S = window.STARH, E = S.esc, app = document.getElementById('app');
 const EST_COLOR = { 'Pendiente': '#F57C00', 'En curso': '#2F5BEA', 'Completada': '#1E7B4B', 'Reprogramada': '#6B7A90' };
-const ICO = { 'SC-01': 'crisis_alert', 'SC-02': 'ambulance', 'SC-03': 'accessible', 'SC-04': 'campaign', 'SC-05': 'map' };
+const ICO = { 'SC-01': 'crisis_alert', 'SC-02': 'ambulance', 'SC-03': 'accessible', 'SC-04': 'campaign', 'SC-05': 'map', 'SC-06': 'monitor_heart' };
 const vacio = v => !String(v == null ? '' : v).trim() || /^s\/d/i.test(String(v).trim());
 let D = S.store.get('subcom.datos', null), abierta = '', sinRed = false, fecha = S.store.get('subcom.fecha', '');
 // Color claro para fondos: el color 2 de la subcomisión con transparencia.
