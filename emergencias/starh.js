@@ -651,3 +651,47 @@
   function iniciar() { revisar(); try { new MutationObserver(revisar).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
+
+// 30/11/2026 · APP EN MANTENIMIENTO: si mantenimiento.json dice «activo», nadie ingresa salvo Administración.
+// Para apagarlo: poner "activo": false en emergencias/mantenimiento.json.
+(function () {
+  if (typeof document === 'undefined' || !window.STARH || STARH.DEMO) return;
+  var S = STARH;
+  function propio() { return S.store.get('usuario', null); }
+  function esAdmin() { var u = propio(); return !!(u && u.rol === 'Administración' && S.store.get('token', '')); }
+  function poner(m) {
+    if (document.getElementById('mantenimientoCartel')) return;
+    var d = document.createElement('div'); d.id = 'mantenimientoCartel';
+    d.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:#7A1111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit');
+    var sinSesion = !S.store.get('token', '');
+    d.innerHTML = '<div style="font-size:64px;line-height:1">🛠️</div>' +
+      '<div style="font-size:30px;font-weight:800;letter-spacing:.04em;margin:16px 0 10px">' + S.esc(m.titulo || 'APP EN MANTENIMIENTO') + '</div>' +
+      '<div style="font-size:17px;max-width:520px;opacity:.95">' + S.esc(m.mensaje || '') + '</div>' +
+      (sinSesion ? '<button id="mantAdm" style="margin-top:34px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer">Ingreso de Administración</button>' : '');
+    (document.body || document.documentElement).appendChild(d);
+    document.documentElement.style.overflow = 'hidden';
+    var b = document.getElementById('mantAdm');
+    if (b) b.addEventListener('click', function () { S.store.set('mant.adm', Date.now()); location.reload(); });
+  }
+  function aviso() {
+    if (document.getElementById('mantenimientoAviso')) return;
+    var a = document.createElement('div'); a.id = 'mantenimientoAviso'; a.className = 'no-imp';
+    a.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#7A1111;color:#fff;font-size:12px;text-align:center;padding:4px 8px');
+    a.textContent = 'APP EN MANTENIMIENTO · solo Administración puede usarla ahora';
+    (document.body || document.documentElement).appendChild(a);
+  }
+  function revisar(m) {
+    if (!m || !m.activo) { S.store.del && S.store.del('mant.adm'); return; }
+    if (esAdmin()) { aviso(); return; }
+    var u = propio();
+    var paso = S.store.get('mant.adm', 0);
+    if (!u && paso && Date.now() - paso < 1800000) { aviso(); return; } // pantalla de ingreso para Administración (30 min)
+    poner(m);
+  }
+  function ir() {
+    fetch('mantenimiento.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(revisar).catch(function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ir); else ir();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) ir(); });
+})();
