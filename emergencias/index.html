@@ -874,13 +874,26 @@ function pintar() {
   // (antes, durante y después del evento). Las secciones sin tarjetas para el usuario no se muestran.
     // 15/11/2026 (Belén: «las herramientas de OPS/OMS podrían tener una sola tarjeta y clickear y que estén las 3»): STAR-H, ISH, PHR y
   // Formularios para imprimir van dentro de la tarjeta «Herramientas OPS/OMS», que se despliega en el lugar (cada línea sigue con su tarjeta y su tablero).
-  const OPS = ['starh', 'ish', 'phr', 'imp'], pTop = g('prep').filter(m => OPS.indexOf(m.k) < 0), pOps = g('prep').filter(m => OPS.indexOf(m.k) >= 0);
-  const opsTj = pOps.length ? `<div class="tj tj-info tj-grupo" role="button" tabindex="0" aria-expanded="false" data-carpeta="ops" aria-label="Herramientas OPS/OMS" style="--bg:linear-gradient(120deg,#0F3D3E 0%,#0F9D8A 100%);--c:#0F9D8A;--cc:#E0F4F1"><span class="ms fantasma" aria-hidden="true">public</span><span class="ico"><span class="ms">public</span></span><span class="t"><b>Herramientas OPS/OMS</b><span class="d largo">${E(pOps.map(m => m.t).join(' · '))}.</span></span><span class="ms flecha">expand_more</span></div>` : '';
-  const prepHtml = (pTop.length || pOps.length) ? `<div class="grupo-tit"><span class="ms">fact_check</span>1 · Preparación · relevamientos y herramientas OPS/OMS</div><div class="fila dos">${pTop.map(grande).join('')}${opsTj}</div>${pOps.length ? `<div class="fila dos sub oculto" data-sub="ops">${pOps.map(grande).join('')}</div>` : ''}` : '';
-    // 23/11/2026 · «Evolución del evento» va antes de 1 · Preparación (tarjeta que abre elnino.html).
+  // 30/11/2026 (Belén: «reorganizar las tarjetas de acuerdo a las comisiones»; eligió reemplazar las secciones 1 · Preparación … 5 · Fuentes):
+  // el inicio se ordena por subcomisión del COEsp (SC-01 a SC-06), con el color de cada una; después «COEsp · general», «Planes del hospital · HySL»
+  // y Fuentes. «Evolución del evento · El Niño» sigue arriba de todo (no va en SC-06). Una subcomisión sin tarjetas para el usuario no se muestra.
+  // Para mover una tarjeta de subcomisión, cambiar su clave (k) de lista acá.
+  const SC_INI = [
+    ['crisis_alert', 'Subcomisión 1 · Evaluación de riesgos', '#7A2E0E', '#E8590C', ['starh', 'ish', 'phr', 'imp']],
+    ['ambulance', 'Subcomisión 2 · Derivaciones y traslados', '#7A1150', '#D6338A', ['deriv', 'transp']],
+    ['accessible', 'Subcomisión 3 · Población con necesidades especiales', '#4A1F6B', '#8A3FB8', ['vuln']],
+    ['campaign', 'Subcomisión 4 · Comunicación', '#6B5A00', '#C9A227', ['roles', 'agenda']],
+    ['map', 'Subcomisión 5 · Información, territorio y recursos', '#0B4E45', '#25A283', ['ficha', 'estab', 'carto']],
+    ['monitor_heart', 'Subcomisión 6 · Monitoreo epidemiológico', '#0B4F6C', '#1689B8', []],
+    ['groups', 'COEsp · general', '', '', ['subcom', 'red', 'coe', 'anexos', 'control']],
+    ['directions_run', 'Planes del hospital · Higiene y Seguridad Laboral', '#911C1C', '#CE2E2E', ['evac']]
+  ];
+  const visible = k => { const m = MV.find(x => x.k === k); return m && g(m.grupo).indexOf(m) >= 0 ? m : null; };
+  const sec = s => { const L = s[4].map(visible).filter(Boolean); return L.length ? `<div class="grupo-tit"${s[2] ? ` style="color:${s[2]}!important"` : ''}><span class="ms"${s[3] ? ` style="color:${s[3]}!important"` : ''}>${s[0]}</span>${E(s[1])}</div><div class="fila dos">${L.map(grande).join('')}</div>` : ''; };
+    // 23/11/2026 · «Evolución del evento» va arriba de todo (tarjeta que abre elnino.html).
   const evolHtml = g('evol').length ? `<div class="grupo-tit"><span class="ms">monitoring</span>Evolución del evento</div>` + g('evol').map(m => enlaceGrande(m, m.bg)).join('') : '';
-  $('#rejilla').innerHTML = recHtml + evolHtml + prepHtml + fila('gem', 'emergency', '2 · Gestión de la emergencia', 'dos', grande) + fila('resil', 'health_and_safety', '3 · Resiliencia · planes y continuidad', 'dos', grande) + fila('coesp', 'event_note', '4 · COEsp · reuniones, acuerdos y documentos (en elaboración)', 'dos', grande) + (g('fuentes').length ? `<div class="grupo-tit"><span class="ms">menu_book</span>5 · Fuentes · bibliografía, normativa, links y cursos</div>` : '') + g('fuentes').map(m => enlaceGrande(m, m.bg)).join('')
-    + (g('agenda').length ? `<div class="grupo-tit"><span class="ms">contact_phone</span>6 · Agenda telefónica</div>` : '') + g('agenda').map(m => enlaceGrande(m, m.bg)).join(''); // 21/11/2026 · al final de la app
+  $('#rejilla').innerHTML = recHtml + evolHtml + SC_INI.map(sec).join('')
+    + (g('fuentes').length ? `<div class="grupo-tit"><span class="ms">menu_book</span>Fuentes · bibliografía, normativa, links y cursos</div>` : '') + g('fuentes').map(m => enlaceGrande(m, m.bg)).join('');
 }
 $('#fIng').addEventListener('submit', async ev => {
   ev.preventDefault(); const f = ev.target, b = f.querySelector('button'), m = $('#msg'); b.disabled = true; m.classList.add('oculto');
