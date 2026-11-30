@@ -644,29 +644,42 @@ const M_CAMPOS = [['num', 'N.º'], ['eje', 'Eje'], ['tarea', 'Actividad / tarea'
 const M_HOSP = ['HMH', 'HZT', 'HSST', 'Toda el Área']; // 20/11/2026 · col. P de COEsp MATRIZ: cada hospital ve lo suyo en el tablero de control
 const M_COLOR = { 'Pendiente': '#F57C00', 'En curso': '#2F5BEA', 'Completada': '#1E7B4B', 'Reprogramada': '#6B7A90' };
 const sdv = x => !x || /^s\/d/i.test(String(x).trim());
+// 30/11/2026 · Subcomisiones de trabajo del COEsp (hojas SUBCOMISIONES y SUBCOMISIONES · INTEGRANTES; acción subcom_catalogo).
+// Se usan en la ficha de cada persona (a qué subcomisiones pertenece y con qué función) y en la matriz (a qué subcomisiones va cada tarea).
+let subc = S.store.get('subcom.datos', null), mSc = '';
+async function traerSubc(fresco) {
+  if (subc && !fresco) return subc;
+  try { const r = await S.api('subcom_catalogo'); if (r && r.ok) { subc = r; S.store.set('subcom.datos', r); } } catch (e) {}
+  return subc;
+}
+const scLista = () => (subc && subc.subcomisiones) || [];
+const scNombre = id => { const x = scLista().find(s => s.id === id); return x ? x.num + ' · ' + x.nombre : id; };
+const scIds = v => String(v || '').split(/\s*;\s*/).filter(x => x && !sdv(x));
 async function cargarMatriz(avisar) {
   if (!navigator.onLine) { if (!mat) $('#vista').innerHTML = '<div class="tarjeta vacio">Sin conexión y sin una copia guardada de la matriz.</div>'; else vistaMatriz(); return; }
   if (!mat) $('#vista').innerHTML = '<div class="tarjeta vacio">Cargando la matriz…</div>';
-  try { const r = await S.api('coe_matriz'); if (!r.ok) throw r; mat = r; S.store.set('coe.matriz', r); if (avisar) toast('Matriz actualizada.'); vistaMatriz(); }
+  try { const r = await S.api('coe_matriz'); if (!r.ok) throw r; mat = r; S.store.set('coe.matriz', r); await traerSubc(true); if (avisar) toast('Matriz actualizada.'); vistaMatriz(); }
   catch (e) { const t = (e && (e.error || e.message)) || 'No se pudo traer la matriz.'; if (!mat) $('#vista').innerHTML = `<div class="tarjeta vacio">${E(/desconocida/i.test(t) ? 'La matriz todavía no está disponible: falta publicar la versión nueva del servidor (Apps Script).' : t)}</div>`; else toast(t); }
 }
 function vistaMatriz() {
   if (!mat) return cargarMatriz(false);
   const F = mat.filas, cnt = e => F.filter(x => x.estado === e).length;
-  const l = F.filter(x => (!mEst || x.estado === mEst) && (!mq || M_CAMPOS.map(c => x[c[0]]).join(' ').toLowerCase().indexOf(mq.toLowerCase()) >= 0));
+  const l = F.filter(x => (!mEst || x.estado === mEst) && (!mSc || (mSc === '-' ? !scIds(x.subcom).length : scIds(x.subcom).indexOf(mSc) >= 0)) && (!mq || M_CAMPOS.map(c => x[c[0]]).join(' ').toLowerCase().indexOf(mq.toLowerCase()) >= 0));
   const v = (t, x) => `<div><span class="sub" style="font-weight:700">${t}:</span> <span class="${sdv(x) ? 'sub' : ''}">${E(x || 's/d (revisar)')}</span></div>`;
   $('#vista').innerHTML = `<div class="kpis">${mat.estados.map(e => `<button class="tarjeta kpi" data-act="mEst" data-e="${E(e)}" style="text-align:left;cursor:pointer;border:${mEst === e ? '2px solid ' + M_COLOR[e] : '1px solid #E4EAFB'}"><b style="color:${M_COLOR[e]}">${cnt(e)}</b><span>${E(e)}</span></button>`).join('')}</div>
     <div class="herr"><input id="mq" type="search" placeholder="Buscar eje, tarea, responsable…" value="${E(mq)}">
       ${mEst ? `<button class="btn sec" data-act="mEst" data-e=""><span class="ms">filter_alt_off</span>${E(mEst)}</button>` : ''}
+      ${scLista().length ? `<select id="mSc" aria-label="Filtrar por subcomisión"><option value="">Todas las subcomisiones</option>${scLista().map(s => `<option value="${E(s.id)}" ${mSc === s.id ? 'selected' : ''}>${E(s.num + ' · ' + s.nombre)}</option>`).join('')}<option value="-" ${mSc === '-' ? 'selected' : ''}>Sin subcomisión</option></select>` : ''}
       <button class="btn sec" data-act="mImp"><span class="ms">print</span>Imprimir</button><button class="btn sec" data-act="mWord"><span class="ms">download</span>Word</button>
       ${mat.puedeCargar ? '<button class="btn" data-act="mNueva"><span class="ms">add</span>Agregar tarea</button>' : ''}</div>
     <p class="sub" style="margin:0 2px 10px">${F.length} tareas, ${cnt('Completada')} completadas.</p>
     <div class="lista">${l.map(x => `<div class="tarjeta per" style="box-shadow:inset 5px 0 0 ${M_COLOR[x.estado] || '#C5D1F2'}">
       <div class="per-cab"><b>${E(x.num)}. ${E(x.eje)}</b>${sdv(x.hospital) ? '' : `<span class="chip">${E(x.hospital)}</span>`}<span class="chip" style="background:${M_COLOR[x.estado] || '#F5F7FB'};color:${M_COLOR[x.estado] ? '#fff' : '#4B5B73'}">${E(x.estado || 's/d')}</span></div>
-      <div>${E(x.tarea)}</div>${v('Responsable propuesto', x.respProp)}${v('Responsable designado', x.respDesig)}${v('Fecha comprometida', x.fecha)}${v('Plazo sugerido', x.plazo)}
+      <div>${E(x.tarea)}</div>${scIds(x.subcom).length ? `<div style="margin:4px 0">${scIds(x.subcom).map(id => `<span class="chip" title="Subcomisión">${E(scNombre(id))}</span>`).join(' ')}</div>` : ''}${v('Responsable propuesto', x.respProp)}${v('Responsable designado', x.respDesig)}${v('Fecha comprometida', x.fecha)}${v('Plazo sugerido', x.plazo)}
       ${sdv(x.brecha) ? '' : `<div class="msg" style="margin-top:4px">${E(x.brecha)}</div>`}
       <details><summary class="sub" style="cursor:pointer">Más datos</summary>${v('Áreas que aportan información', x.areas)}${v('Producto / entregable', x.producto)}${v('Indicador de cumplimiento', x.indicador)}<div class="sub">Actualizado ${E(x.actualizado || '')}</div></details>
       ${mat.puedeCargar ? `<div class="acc"><button class="btn sec mini" data-act="mEditar" data-id="${E(x.id)}"><span class="ms" style="font-size:17px">edit</span>Editar</button></div>` : ''}</div>`).join('') || '<div class="tarjeta vacio">No hay tareas con ese filtro.</div>'}</div>`;
+  const fs = $('#mSc'); if (fs) fs.addEventListener('change', () => { mSc = fs.value; vistaMatriz(); });
   const f = $('#mq'); f.addEventListener('input', () => { mq = f.value; const p = f.selectionStart; vistaMatriz(); const n = $('#mq'); n.focus(); n.setSelectionRange(p, p); });
 }
 function dlgMatriz(id) {
@@ -675,6 +688,7 @@ function dlgMatriz(id) {
   abrir(`<div class="dlg-cab"><b>${id ? 'Editar tarea ' + E(x.num) : 'Nueva tarea'}</b><button class="icono" data-act="cerrar" aria-label="Cerrar"><span class="ms">close</span></button></div>
     <form class="dlg-cuerpo" id="fMat">${M_CAMPOS.map(([k, t]) => `<label class="campo"><span>${t}</span>${k === 'estado' ? `<select name="estado">${opts(mat.estados, x.estado)}</select>` : k === 'hospital' ? `<select name="hospital">${opts(mat.hospitales || M_HOSP, sdv(x.hospital) ? '' : x.hospital, 'Elegí…')}</select>`
       : largo[k] ? `<textarea name="${k}">${E(sdv(x[k]) ? '' : x[k] || '')}</textarea>` : `<input name="${k}" value="${E(sdv(x[k]) ? '' : x[k] || '')}"${k === 'fecha' ? ' placeholder="dd/mm/aaaa"' : ''}>`}</label>`).join('')}
+      ${scLista().length ? `<div class="campo"><span>Subcomisiones (una o varias)</span><div class="ficha-proys">${scLista().map(s => `<div class="ficha-proy"><label><input type="checkbox" name="msc" value="${E(s.id)}" ${scIds(x.subcom).indexOf(s.id) >= 0 ? 'checked' : ''}> ${E(s.num + ' · ' + s.nombre)}</label></div>`).join('')}</div></div>` : ''}
       <p class="sub">Lo que quede vacío se guarda como «s/d (revisar)».</p></form>
     <div class="dlg-pie">${id ? `<button class="btn peligro" data-act="mQuitar" data-id="${E(id)}"><span class="ms">delete</span>Quitar</button>` : ''}<button class="btn sec" data-act="cerrar">Cancelar</button><button class="btn" data-act="mGuardar" data-id="${E(id || '')}"><span class="ms">save</span>Guardar</button></div>`);
 }
@@ -682,7 +696,8 @@ async function guardarMatriz(id, borrar) {
   if (!navigator.onLine) return toast('Para guardar se necesita conexión.');
   const fila = { id: id };
   if (borrar) { if (!confirm('¿Quitar esta tarea de la matriz? Se borra la fila de la hoja COEsp MATRIZ.')) return; fila.borrar = true; fila.tarea = 'x'; }
-  else { const f = $('#fMat'); M_CAMPOS.forEach(([k]) => fila[k] = f[k].value); }
+  else { const f = $('#fMat'); M_CAMPOS.forEach(([k]) => fila[k] = f[k].value); if (scLista().length) fila.subcom = [...f.querySelectorAll('[name=msc]:checked')].map(c => c.value).join('; ');
+    else { const x = mat.filas.find(y => y.id === id); fila.subcom = x ? x.subcom || '' : ''; } }
   try { const r = await S.api('coe_matriz_fila', { fila: fila }); if (!r.ok) throw r; cerrar(); toast(borrar ? 'Tarea quitada.' : 'Guardado en la hoja COEsp MATRIZ.'); await cargarMatriz(false); }
   catch (e) { const t = (e && (e.error || e.message)) || 'No se pudo guardar.'; toast(/desconocida/i.test(t) ? 'Falta publicar la versión nueva del servidor (Apps Script).' : t); }
 }
@@ -885,6 +900,7 @@ function alcOpts(val, prop) {
 }
 const cuentaDe = p => !acc ? null : acc.usuarios.find(u => u.persona && u.persona === p.id) || acc.usuarios.find(u => normN(u.nombre) === normN(p.nombre)) || null;
 async function dlgFicha(id) {
+  await traerSubc(false);
   if (!acc) { abrir('<div class="dlg-cuerpo"><p>Cargando cuentas y accesos…</p></div>'); try { const r = await S.api('coe_usuarios'); if (!r.ok) throw r; acc = r; } catch (e) { cerrar(); return toast((e && (e.error || e.message)) || 'No se pudieron traer las cuentas.'); } }
   if (!acc.tarjetas || !acc.hospitales) { abrir(`<div class="dlg-cab"><b>Falta publicar el servidor</b><button class="icono" data-act="cerrar" aria-label="Cerrar"><span class="ms">close</span></button></div><div class="dlg-cuerpo"><p>La ficha única necesita la versión nueva del Apps Script (16/11/2026). Publicala en Implementar › Administrar implementaciones › editar › Nueva versión, y volvé a abrir la ficha.</p></div>`); return; }
   const p = id ? per(id) : { tipo: 'Interno', estado: 'Activo', red: '' };
@@ -907,7 +923,8 @@ async function dlgFicha(id) {
   const redesCu = cu ? String(cu.redes || '') : '';
   const alcCoe = !cu ? alcProp : /todas|;/i.test(redesCu) || !redesCu ? 'VIRCH' : /rawson/i.test(redesCu) ? 'H:HSST' : alcProp === 'VIRCH' ? 'VIRCH' : alcProp;
   const TJ = acc.tarjetas.slice(); // copia propia: la ficha no depende de que la lista de cuentas siga cargada
-  dlgFicha._ = { id: id, p: p, cu: cu, adm: adm, perms: perms, prs: prs, pl: pl, tj: TJ };
+  const scAntes = id ? ((subc && subc.integrantes) || []).filter(y => y.persona === id).map(y => y.sc + '|' + y.funcion).sort().join(';') : '';
+  dlgFicha._ = { id: id, p: p, cu: cu, adm: adm, perms: perms, prs: prs, pl: pl, tj: TJ, sc: scLista().slice(), scAntes: scAntes };
   abrir(`<div class="dlg-cab"><b>${id ? 'Ficha de ' + E(p.nombre) : 'Agregar persona'}<small style="display:block;font-weight:500;opacity:.85">Datos, proyecto, función en el COEsp y qué ve o edita en la app</small></b><button class="icono" data-act="cerrar" aria-label="Cerrar"><span class="ms">close</span></button></div>
     <form class="dlg-cuerpo" id="fFi">
       ${id && (p.estado === 'Inactivo' || (cu && cu.estado === 'Inactivo')) ? '<div class="tarjeta" style="padding:10px 14px;margin-bottom:10px;background:#FFF3C4;color:#5A4500"><b>Dada de baja.</b> No puede entrar a la app y no figura en Participantes. Para volver a habilitarla, «Reactivar» (abajo).</div>' : ''}
@@ -919,11 +936,15 @@ async function dlgFicha(id) {
       <h4 class="sec-t">2 · Proyecto y función en el COEsp</h4>
       
       <div class="ficha-proys">${pl.map(filaProy).join('')}</div>
-      <h4 class="sec-t">3 · Ingreso a la app</h4>
+      ${scLista().length ? `<h4 class="sec-t">3 · Subcomisiones de trabajo</h4>
+      <p class="sub" style="margin:0 0 6px">Tildá una o varias. Las tareas se asignan a cada subcomisión en la matriz operativa.</p>
+      <div class="ficha-proys">${scLista().map((s, i) => { const x = ((subc && subc.integrantes) || []).find(y => y.persona === id && y.sc === s.id);
+        return `<div class="ficha-proy"><label><input type="checkbox" name="sc" value="${E(s.id)}" ${x ? 'checked' : ''}> ${E(s.num + ' · ' + s.nombre)}</label><select name="scf${i}" aria-label="Función en ${E(s.nombre)}">${opts(subc.funciones || ['Coordinador', 'Suplente', 'Integrante'], x ? x.funcion : 'Integrante')}</select></div>`; }).join('')}</div>` : ''}
+      <h4 class="sec-t">${scLista().length ? 4 : 3} · Ingreso a la app</h4>
       ${adm ? '<p class="sub">Cuenta de Administración: ve y edita todo. Desde acá no se cambia.</p>' : `
       <p class="sub" style="margin:0 0 6px">Usuario para ingresar: <b id="fiUsr">${E(cu ? cu.nombre : ((p.apellidos || '') + ' ' + (p.nombres || '')).trim() || 's/d')}</b> ${cu ? (cu.tieneClave ? '· ya tiene clave' : '· <b>todavía sin clave</b>') : '· se crea al guardar'}</p>
       <div class="rejilla"><label class="campo"><span>Contactos del COEsp que ve</span><select name="alcCoe">${alcOpts(alcCoe, prop)}</select></label></div>`}
-      ${adm ? '' : `<h4 class="sec-t">4 · Tarjetas: qué ve y qué edita</h4>
+      ${adm ? '' : `<h4 class="sec-t">${scLista().length ? 5 : 4} · Tarjetas: qué ve y qué edita</h4>
       <label class="campo" id="fiExt"><span><input type="checkbox" name="extPac" ${/^s[ií]/i.test(p.extPac || '') ? 'checked' : ''} style="width:auto"> Externo: habilitar el acceso a pacientes</span></label>
       <p class="sub" style="margin:0 0 6px" id="fiExtTxt">Los externos no acceden a pacientes salvo que lo habilites acá. Vulnerabilidad social sigue cerrada para externos.</p>
       <div class="tabla-fi"><table><thead><tr><th>Tarjeta</th><th>Acceso</th><th>Alcance</th></tr></thead><tbody>${TJ.map(filaTarj).join('')}</tbody></table></div>
@@ -989,6 +1010,11 @@ async function guardarFicha(btn) {
       if (!on && x) { const r = await S.api('coe_participacion', { participacion: { id: x.id, borrar: true } }); if (!r.ok) throw r; }
     }
     // integrante del COEsp de Trelew y Área Programática (reuniones, acuerdos y documentos) si está en el proyecto vigente
+    // 30/11/2026 · subcomisiones (una o varias, con su función); solo se guarda si cambió
+    if (D.sc.length) {
+      const lista = D.sc.map((s, i) => ({ sc: s.id, funcion: f['scf' + i].value, on: [...f.querySelectorAll('[name=sc]')].some(c => c.value === s.id && c.checked) })).filter(x => x.on).map(x => ({ sc: x.sc, funcion: x.funcion }));
+      if (lista.map(x => x.sc + '|' + x.funcion).sort().join(';') !== D.scAntes) { paso('Guardando subcomisiones…'); const r = await S.api('subcom_integrante', { persona: pid, lista: lista }); if (!r.ok) throw r; subc = null; S.store.set('subcom.datos', null); }
+    }
     const vig = tild.find(x => x.pr === PROY_VIGENTE);
     if (vig) { const r = await S.api('red_integrante_guardar', { integrante: { persona: pid, organo: 'COE-APTW', funcion: vig.fun } }); if (!r.ok) throw r; }
     let clave = null;

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>/* Sin sesión no se muestra nada: se vuelve al inicio para ingresar. */
+(function(){var ok=false;try{ok=!!localStorage.getItem('starh.token');}catch(e){}
+if(!ok){document.documentElement.style.display='none';location.replace('index.html');}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subcomisiones de trabajo · COEsp</title>
+<meta name="theme-color" content="#3D5A0F">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<style>
+/* 30/11/2026 · Subcomisiones de trabajo del COEsp. Belén: «poner una tarjeta nueva en la app; adentro, cada comisión por separado».
+   La ven todos los que ingresan, solo para mirar. Integrantes: ficha de cada persona (Mi perfil › Personas y accesos).
+   Tareas: Matriz operativa (columna «Subcomisiones»). Datos: acción subcom_catalogo (hojas SUBCOMISIONES y SUBCOMISIONES · INTEGRANTES). */
+:root{--fuerte:#3D5A0F;--medio:#7CB342;--claro:#EEF6E4;--borde:#D9E3CC;--texto:#172B4D;--suave:#4B5B73;--tenue:#6B7A90;--fondo:#F5F7FB;--coral:#F57C00}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--texto);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.5}
+.ms{font-family:'Material Symbols Outlined';font-size:20px;line-height:1;display:inline-block;vertical-align:middle;font-feature-settings:'liga'}
+.barra{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#3D5A0F 0%,#7CB342 100%);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+.barra h1{font-size:16px;margin:0;flex:1}.barra h1 small{display:block;font-size:11.5px;font-weight:500;opacity:.9}
+.icono{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;font-weight:600;font-size:13px;background:none;border:0;cursor:pointer;font-family:inherit}
+.icono:hover{background:rgba(255,255,255,.16)}
+main{max-width:1000px;margin:0 auto;padding:16px 16px 40px}
+.aviso{background:#FFF6EC;border:1.5px solid var(--coral);border-left:6px solid var(--coral);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.ayuda{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.ayuda summary{cursor:pointer;font-weight:700}.ayuda p{margin:.5em 0}
+.datos{font-size:12px;color:var(--tenue);margin:0 2px 10px}
+.sc{background:#fff;border:1px solid var(--borde);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.sc-cab{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;color:#fff;cursor:pointer;background:var(--bg);overflow:hidden;width:100%;border:0;text-align:left;font-family:inherit}
+.sc-cab .fantasma{position:absolute;right:46px;bottom:-14px;font-size:86px;opacity:.13;pointer-events:none}
+.sc-num{flex:0 0 40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.sc-t{flex:1;min-width:0}.sc-t b{display:block;font-size:16.5px;line-height:1.25}
+.sc-t span{font-size:12.5px;opacity:.92}
+.sc-cab .flecha{font-size:28px;transition:transform .2s}.sc.abierta .flecha{transform:rotate(180deg)}
+.sc-cuerpo{display:none;padding:12px 16px 16px}.sc.abierta .sc-cuerpo{display:block}
+h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--c);margin:14px 0 6px;display:flex;align-items:center;gap:6px}
+h3:first-child{margin-top:2px}
+.mand{background:var(--cc);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;font-size:14px}
+.perfil{font-size:13px;color:var(--suave);margin-top:6px}
+.avance{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--suave)}
+.avance .barra-av{flex:1;height:8px;border-radius:99px;background:#E9EDF3;overflow:hidden}.avance .barra-av i{display:block;height:100%;background:var(--c)}
+.per{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #EEF1F5}.per:last-child{border-bottom:0}
+.per .ms{color:var(--c)}.per b{font-size:14px}.per small{display:block;color:var(--tenue);font-size:12px}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700;white-space:nowrap;margin-left:auto}
+.f-Coordinador{background:var(--c);color:#fff}.f-Suplente{background:var(--cc);color:var(--c);border:1px solid var(--c)}.f-Integrante{background:#F1F3F7;color:var(--suave)}
+.tarea{border:1px solid #E4E9F0;border-left:5px solid var(--est);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.tarea .cab{display:flex;gap:8px;align-items:flex-start}.tarea .cab b{flex:1;font-size:14px}
+.tarea .est{background:var(--est);color:#fff;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.tarea .mini{font-size:12.5px;color:var(--suave);margin-top:2px}
+.vacio{color:var(--tenue);font-size:13.5px;padding:4px 0}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--borde);background:#fff;color:var(--fuerte);border-radius:10px;padding:6px 10px;font:600 12.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--claro)}
+footer{text-align:center;padding:10px 16px 28px}footer img{width:66.67%;min-width:min(300px,92%);max-width:900px;object-fit:contain;height:auto}
+@media print{.barra,.ayuda,.acc,.no-imp,.aviso,.sc-cab .flecha{display:none!important}body{background:#fff;font-size:11pt}main{padding:0}.sc-cuerpo{display:block!important}.sc{break-inside:avoid;border:1px solid #ccc}.sc-cab{-webkit-print-color-adjust:exact;print-color-adjust:exact}footer img{width:66.67%;max-height:22mm}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <a class="icono" href="index.html" aria-label="Inicio"><span class="ms">home</span></a>
+  <h1>Subcomisiones de trabajo<small>COEsp · Comité de crisis El Niño</small></h1>
+  <button class="icono" type="button" onclick="window.print()" aria-label="Imprimir"><span class="ms">print</span></button>
+</header>
+<main id="app"><p class="datos">Cargando…</p></main>
+<footer><img src="logo-hysl.png" alt="Hospitales más seguros para las personas"></footer>
+<script src="config.js"></script>
+<script src="starh.js"></script>
+<script>
+(function () {
+'use strict';
+const S = window.STARH, E = S.esc, app = document.getElementById('app');
+const EST_COLOR = { 'Pendiente': '#F57C00', 'En curso': '#2F5BEA', 'Completada': '#1E7B4B', 'Reprogramada': '#6B7A90' };
+const ICO = { 'SC-01': 'crisis_alert', 'SC-02': 'ambulance', 'SC-03': 'accessible', 'SC-04': 'campaign', 'SC-05': 'map' };
+const vacio = v => !String(v == null ? '' : v).trim() || /^s\/d/i.test(String(v).trim());
+let D = S.store.get('subcom.datos', null), abierta = '', sinRed = false, fecha = S.store.get('subcom.fecha', '');
+// Color claro para fondos: el color 2 de la subcomisión con transparencia.
+const claro = c => /^#[0-9a-f]{6}$/i.test(c) ? c + '1F' : '#EEF6E4';
+async function cargar() {
+  if (D) pintar();
+  try {
+    const r = await S.api('subcom_catalogo'); if (!r || !r.ok) throw r;
+    D = r; fecha = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+    S.store.set('subcom.datos', r); S.store.set('subcom.fecha', fecha); sinRed = false; pintar();
+  } catch (e) {
+    if (e && e.sesion) { location.replace('index.html'); return; }
+    if (D) { sinRed = true; pintar(); return; }
+    app.innerHTML = `<div class="aviso"><b>No se pudieron traer las subcomisiones.</b> ${E((e && (e.error || e.message)) || 'Revisá la conexión y volvé a entrar.')}</div>`;
+  }
+}
+function persona(x) {
+  const lug = [x.institucion, x.servicio].filter(v => !vacio(v)).join(' · ');
+  return `<div class="per"><span class="ms">${x.tipo === 'Externo' ? 'public' : 'person'}</span><div><b>${E(x.nombre)}</b>${lug ? `<small>${E(lug)}${x.tipo === 'Externo' ? ' · externo' : ''}</small>` : ''}</div><span class="chip f-${E(x.funcion)}">${E(x.funcion)}</span></div>`;
+}
+function tarea(t) {
+  const c = EST_COLOR[t.estado] || '#9AA5B1';
+  const fecha = !vacio(t.fecha) ? 'Fecha comprometida: ' + t.fecha : !vacio(t.plazo) ? 'Plazo: ' + t.plazo : '';
+  const resp = !vacio(t.respDesig) ? 'Responsable: ' + t.respDesig : '';
+  return `<div class="tarea" style="--est:${c}"><div class="cab"><b>${E(t.num)}. ${E(t.tarea)}</b><span class="est">${E(t.estado || 's/d')}</span></div>
+    ${fecha || resp ? `<div class="mini">${E([fecha, resp].filter(Boolean).join(' · '))}</div>` : ''}${!vacio(t.hospital) ? `<div class="mini">${E(t.hospital)}</div>` : ''}</div>`;
+}
+function bloque(s) {
+  const integ = D.integrantes.filter(x => x.sc === s.id), tar = D.tareas.filter(t => t.subcom.indexOf(s.id) >= 0);
+  const hechas = tar.filter(t => t.estado === 'Completada').length, coord = integ.find(x => x.funcion === 'Coordinador');
+  const pct = tar.length ? Math.round(hechas * 100 / tar.length) : 0;
+  const resumen = [integ.length + (integ.length === 1 ? ' integrante' : ' integrantes'), tar.length ? hechas + ' de ' + tar.length + ' tareas completadas' : 'sin tareas asignadas'].join(' · ');
+  return `<section class="sc${abierta === s.id ? ' abierta' : ''}" data-sc="${E(s.id)}" style="--c:${E(s.c1)};--cc:${claro(s.c2)}">
+    <button type="button" class="sc-cab" aria-expanded="${abierta === s.id}" style="--bg:linear-gradient(120deg,${E(s.c1)} 0%,${E(s.c2)} 100%)">
+      <span class="ms fantasma" aria-hidden="true">${ICO[s.id] || 'groups'}</span><span class="sc-num">${E(s.num)}</span>
+      <span class="sc-t"><b>${E(s.nombre)}</b><span>${E(resumen)}${coord ? ' · coordina ' + E(coord.nombre) : ''}</span></span><span class="ms flecha">expand_more</span></button>
+    <div class="sc-cuerpo">
+      <h3><span class="ms">flag</span>Mandato</h3><div class="mand">${E(vacio(s.mandato) ? 's/d (revisar)' : s.mandato)}</div>
+      ${!vacio(s.perfil) ? `<div class="perfil"><b>La integran:</b> ${E(s.perfil)}</div>` : ''}
+      <h3><span class="ms">groups</span>Integrantes</h3>${integ.length ? integ.map(persona).join('') : '<p class="vacio">Todavía sin integrantes asignados.</p>'}
+      <h3><span class="ms">task_alt</span>Tareas</h3>
+      ${tar.length ? `<div class="avance"><span class="barra-av"><i style="width:${pct}%"></i></span>${hechas} de ${tar.length}</div><div style="margin-top:8px">${tar.map(tarea).join('')}</div>` : '<p class="vacio">Todavía sin tareas asignadas.</p>'}
+      ${D.puedeCargar ? `<div class="acc no-imp"><a class="btn" href="coe.html#mp-personas"><span class="ms">person_add</span>Asignar integrantes</a><a class="btn" href="coe.html#mp-matriz"><span class="ms">add_task</span>Asignar tareas</a></div>` : ''}
+    </div></section>`;
+}
+function pintar() {
+  if (abierta && !D.subcomisiones.some(s => s.id === abierta)) abierta = '';
+  app.innerHTML = `${sinRed ? '<div class="aviso"><b>Sin conexión.</b> Se muestra la última copia guardada en este dispositivo.</div>' : ''}
+  <details class="ayuda no-imp"><summary><span class="ms">help</span> Ayuda</summary>
+    <p><b>Qué es.</b> El COEsp reparte el trabajo en subcomisiones. Cada una tiene un mandato (qué tiene que entregar), sus integrantes y sus tareas.</p>
+    <p><b>Cómo se usa.</b> Tocá una subcomisión para ver su mandato, quién la coordina, quiénes la integran y cómo van sus tareas. Al abrir una se cierra la anterior.</p>
+    <p><b>Tareas.</b> Son las de la matriz operativa del COEsp. Una misma tarea puede estar en varias subcomisiones. Los colores indican el estado: naranja pendiente, azul en curso, verde completada y gris reprogramada.</p>
+    <p><b>Funcionamiento.</b> Las subcomisiones proponen, el plenario del COEsp aprueba y la Dirección valida. Cada una informa su avance en la reunión mensual del COEsp.</p>
+    <p><b>Correcciones.</b> Si falta alguien o un dato está mal, avisá a Higiene y Seguridad Laboral.</p>
+    ${D.puedeCargar ? '<p><b>Para vos (Administración).</b> Integrantes: Mi perfil › Personas y accesos › ficha de la persona › Subcomisiones (una o varias, con su función). Tareas: Mi perfil › Matriz operativa › editar la tarea › Subcomisiones. Nombre, mandato, perfil y colores: hoja SUBCOMISIONES del libro de la app; para sacar una de la app, Estado = Inactiva.</p>' : ''}
+  </details>
+  ${fecha ? `<p class="datos">Datos al ${E(fecha)}</p>` : ''}
+  ${D.subcomisiones.length ? D.subcomisiones.map(bloque).join('') : '<p class="vacio">Todavía no hay subcomisiones cargadas.</p>'}`;
+  // Una sola abierta por vez (regla de la app: al abrir una se cierra la otra).
+  app.querySelectorAll('.sc-cab').forEach(b => b.onclick = () => { const id = b.closest('.sc').dataset.sc; abierta = abierta === id ? '' : id; pintar(); if (abierta) { const n = app.querySelector(`[data-sc="${abierta}"]`); if (n) n.scrollIntoView({ block: 'nearest' }); } });
+}
+cargar();
+})();
+</script>
+</body>
+</html>
