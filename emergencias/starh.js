@@ -605,3 +605,49 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revisar); else revisar();
 })();
+
+/* 30/11/2026 · Carga manual de respaldo (pedido de Belén): en cada Ayuda de las pantallas, la fila
+ * «Para cargar a mano (respaldo) · Hoja CARGA MANUAL · Si la app no anda: cargá acá. Una fila por cosa. El sistema la pasa sola a la app.»
+ * Solo la ve quien puede cargar algo; el enlace al libro lo entrega el servidor (acción carga_manual), no está escrito acá.
+ * Administración ve además «Pasar ahora a la app» (acción cm_pasar). Se agrega solo a .tarjeta.ayuda, details.ayuda y .cm-respaldo-aqui. */
+(function () {
+  if (typeof document === 'undefined' || !window.STARH || STARH.DEMO) return;
+  var S = STARH, SEL = '.tarjeta.ayuda, details.ayuda, .cm-respaldo-aqui', pide = null;
+  function datos() {
+    var tk = S.sesion.token(); if (!tk) return Promise.resolve(null);
+    var c = S.store.get('cm.info', null);
+    if (c && c.tk === tk && Date.now() - (c.t || 0) < 3600000) return Promise.resolve(c);
+    if (!pide) pide = S.api('carga_manual', {}).then(function (r) {
+      var i = { puede: !!(r && r.ok && r.puede), url: (r && r.url) || '', texto: (r && r.texto) || '', tk: tk, t: Date.now() };
+      S.store.set('cm.info', i); return i;
+    }).catch(function () { return null; }).then(function (i) { pide = null; return i; });
+    return pide;
+  }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function poner(el) {
+    el.setAttribute('data-cm', '1');
+    datos().then(function (i) {
+      if (!i || !i.puede || !i.url || el.querySelector('.cm-respaldo')) return;
+      var u = S.sesion.usuario() || {}, admin = u.rol === 'Administración' && !S.store.get('vista.token', '');
+      var b = document.createElement('div');
+      b.className = 'cm-respaldo no-imp';
+      b.setAttribute('style', 'margin-top:14px;padding:10px 12px;border:1px dashed #8A9BA8;border-radius:10px;font-size:13px;line-height:1.45;text-align:left');
+      b.innerHTML = '<b>Para cargar a mano (respaldo)</b> · Hoja CARGA MANUAL<br>Si la app no anda: cargá acá. Una fila por cosa. El sistema la pasa sola a la app (cada hora).' +
+        '<div style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a href="' + esc(i.url) + '" target="_blank" rel="noopener">Abrir la hoja CARGA MANUAL</a>' +
+        (admin ? '<button type="button" class="cm-pasar" style="font:inherit;padding:3px 10px;border-radius:8px;border:1px solid #8A9BA8;background:#fff;cursor:pointer">Pasar ahora a la app</button><span class="cm-res" style="color:#555"></span>' : '') + '</div>';
+      el.appendChild(b);
+      var bt = b.querySelector('.cm-pasar');
+      if (bt) bt.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation(); bt.disabled = true;
+        var out = b.querySelector('.cm-res'); out.textContent = 'Pasando…';
+        S.api('cm_pasar', {}, 300000).then(function (r) {
+          out.textContent = !r || !r.ok ? ((r && r.error) || 'No se pudo.') : r.ocupado ? 'Ya había un pase en curso: probá en un minuto.' :
+            r.pasadas + ' fila(s) pasadas y ' + r.errores + ' con observaciones (ver «Estado» en la hoja).';
+        }).catch(function () { out.textContent = 'No se pudo conectar.'; }).then(function () { bt.disabled = false; });
+      });
+    });
+  }
+  function revisar() { var L = document.querySelectorAll(SEL); for (var k = 0; k < L.length; k++) if (!L[k].getAttribute('data-cm')) poner(L[k]); }
+  function iniciar() { revisar(); try { new MutationObserver(revisar).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();

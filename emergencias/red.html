@@ -541,7 +541,7 @@ function dlgAyuda() {
     <p><b>Permisos.</b> Hoja PERMISOS: una fila por persona, módulo y nivel (Ver, Comentar, Cargar, Aprobar). La persona se une a su cuenta por la columna N de ACCESOS STAR-H. Pacientes: lista cerrada, nunca externos. «Pacientes · listado con datos» (columna «Listado con datos»): imprime el listado CONFIDENCIAL con datos personales; para el referente de una ciudad, en PERMISOS poné Tipo de alcance «Localidad» y Alcance = su ciudad (como figura en LUGARES); con «Área» ve todas las ciudades. Cada impresión queda en REGISTRO APP.</p>
     <p><b>Necesidades especiales.</b> Un libro por ciudad del Área Programática Trelew en la carpeta 08 (confidencial); el enlace va en LUGARES, en cada establecimiento de esa ciudad (HZT y HMH → Trelew). Para dar acceso a una sola ciudad: Accesos › Pacientes y, en la hoja PERMISOS, tipo «Localidad» con la ciudad. La pestaña muestra solo cantidades. Quién la ve: lista cerrada en Accesos › Pacientes (nunca externos). Compartir cada libro con las cuentas que cargan es manual, desde Drive, persona por persona.</p>
     <p><b>Comentarios.</b> Llegan a la hoja COMENTARIOS con fecha, persona y módulo.</p>`;
-  abrir('Ayuda', usu + (A ? adminTxt : ''), '<button class="btn" type="button" data-c>Entendido</button>');
+  abrir('Ayuda', usu + (A ? adminTxt : '') + '<div class="cm-respaldo-aqui"></div>', '<button class="btn" type="button" data-c>Entendido</button>');
 }
 
 /* ---------- eventos ---------- */
