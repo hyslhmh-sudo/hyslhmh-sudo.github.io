@@ -663,15 +663,18 @@
     if (document.getElementById('mantenimientoCartel')) return;
     var d = document.createElement('div'); d.id = 'mantenimientoCartel';
     d.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:#7A1111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit');
-    var sinSesion = !S.store.get('token', '');
+    var sinSesion = !S.store.get('token', ''), adm = esAdmin();
     d.innerHTML = '<div style="font-size:64px;line-height:1">🛠️</div>' +
       '<div style="font-size:30px;font-weight:800;letter-spacing:.04em;margin:16px 0 10px">' + S.esc(m.titulo || 'APP EN MANTENIMIENTO') + '</div>' +
       '<div style="font-size:17px;max-width:520px;opacity:.95">' + S.esc(m.mensaje || '') + '</div>' +
+      (adm ? '<button id="mantEntrar" style="margin-top:34px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer">Entrar igual (Administración)</button>' : '') +
       (sinSesion ? '<button id="mantAdm" style="margin-top:34px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer">Ingreso de Administración</button>' : '');
     (document.body || document.documentElement).appendChild(d);
     document.documentElement.style.overflow = 'hidden';
     var b = document.getElementById('mantAdm');
     if (b) b.addEventListener('click', function () { S.store.set('mant.adm', Date.now()); location.reload(); });
+    var e2 = document.getElementById('mantEntrar');
+    if (e2) e2.addEventListener('click', function () { S.store.set('mant.entrar', Date.now()); d.remove(); document.documentElement.style.overflow = ''; aviso(); });
   }
   function aviso() {
     if (document.getElementById('mantenimientoAviso')) return;
@@ -682,7 +685,8 @@
   }
   function revisar(m) {
     if (!m || !m.activo) { S.store.del && S.store.del('mant.adm'); return; }
-    if (esAdmin()) { aviso(); return; }
+    if (esAdmin() && Date.now() - S.store.get('mant.entrar', 0) < 1800000) { aviso(); return; } // Administración eligió «Entrar igual» (30 min)
+    if (esAdmin()) { poner(m); return; }
     var u = propio();
     var paso = S.store.get('mant.adm', 0);
     if (!u && paso && Date.now() - paso < 1800000) { aviso(); return; } // pantalla de ingreso para Administración (30 min)
