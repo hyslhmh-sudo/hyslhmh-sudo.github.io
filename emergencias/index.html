@@ -74,6 +74,10 @@ body{background:#F5F7FB}
 .barra #quien.perfil:hover,.barra #quien.misd:hover{background:rgba(10,20,40,.95)}
 .barra .sesion button{background:#fff;color:#172B4D;border:1px solid #fff;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .barra .sesion button:hover{background:#E8EEFF}
+/* 30/11/2026 · Botón «Manual de usuario» (Belén: «se ve, pero ni se nota»): mismo formato de píldora que «Instalar la app», con borde y ícono en color. */
+#btnManual{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0D313F;border:2px solid #5894A7;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap}
+#btnManual .ms{font-size:19px;color:#1689B8}
+#btnManual:hover{background:#E6F4FA}
 .barra .sst a{background:rgba(10,20,40,.78);border-color:rgba(255,255,255,.7);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 /* 13/11/2026 22:05 (Belén): el botón del mapa va al borde inferior izquierdo de la banda, para no tapar la zona de interés (derecha). */
 .barra{padding-bottom:52px}
@@ -432,7 +436,7 @@ dialog#dlgDatos[open]{display:flex;flex-direction:column;max-height:92vh;max-hei
 <body>
 <header class="barra"><div class="barra-in">
   <h1>Preparación y Respuesta a Emergencias y desastres<small>Comité de crisis El Niño</small></h1>
-  <div class="sesion oculto" id="sesion"><span id="quien"></span><button id="btnInstalar" class="oculto" type="button" title="Instalar la app COESP en este equipo"><span class="ms" style="font-size:17px;vertical-align:-3px">install_mobile</span> Instalar la app</button><a id="btnManual" href="manual.html" title="Manual de usuario de tu perfil (para leer, descargar o imprimir)" style="display:inline-flex;align-items:center;gap:4px;color:inherit;text-decoration:none;font-weight:700;font-size:13px;padding:6px 8px;border-radius:8px"><span class="ms" style="font-size:18px">menu_book</span> Manual</a><button id="btnSalir">Salir</button></div>
+  <div class="sesion oculto" id="sesion"><span id="quien"></span><button id="btnInstalar" class="oculto" type="button" title="Instalar la app COESP en este equipo"><span class="ms" style="font-size:17px;vertical-align:-3px">install_mobile</span> Instalar la app</button><a id="btnManual" href="manual.html" title="Manual de usuario de tu perfil (para leer, descargar o imprimir)"><span class="ms">menu_book</span> Manual de usuario</a><button id="btnSalir">Salir</button></div>
 </div><div class="sst"><a href="https://earth.nullschool.net/#current/ocean/surface/currents/overlay=sea_surface_temp_anomaly/orthographic=-67.32,-42.53,2855" target="_blank" rel="noopener" title="Imagen: earth.nullschool.net (captura del 13/11/2026). Abre el mapa en tiempo real."><span class="ms">waves</span><span class="largo">Corrientes y anomalía de temperatura del mar ·&nbsp;</span>Ver en tiempo real</a></div></header>
 <dialog id="dlgInstalar" aria-label="Instalar la app">
   <div class="pf-cab"><span class="ms">install_mobile</span><span><b>Instalar la app COESP</b><small>Queda con su ícono en la pantalla y se abre sin la barra del navegador</small></span><button type="button" id="inCerrar" aria-label="Cerrar"><span class="ms">close</span></button></div>
