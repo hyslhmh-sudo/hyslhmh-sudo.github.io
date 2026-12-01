@@ -64,15 +64,17 @@ const S = window.STARH, E = S.esc, app = document.getElementById('app');
 let D = S.store.get('esp.cache', null); D = D && D.tk === S.sesion.token() ? D.r : null;
 let sinRed = false;
 // Colores: rojos para incendio y evacuación (regla de la app: rojo = emergencia); el resto, la paleta de la app.
-const COLOR = { 'Incendio': '#B3261E', 'Evacuación hospitalaria': '#911C1C', 'Corte general de energía': '#6B5A00', 'Falta de agua': '#0B4F6C',
-  'Inundación y eventos climáticos': '#1F4E79', 'Incidente con múltiples víctimas': '#7A1150', 'Pandemia o brote': '#4A1F6B',
-  'Corte del servicio de residuos patológicos': '#0B4E45', 'Incidente con materiales peligrosos': '#7A2E0E', 'Plan general · base común': '#37474F' };
+// 01/12/2026 · Belén: paleta más vibrante, igual a la del inicio (degradé de tono oscuro a tono vivo).
+const G = (a, b) => `linear-gradient(120deg,${a} 0%,${b} 100%)`;
+const COLOR = { 'Incendio': G('#8E1B1B', '#E53935'), 'Evacuación hospitalaria': G('#7A2E0E', '#E8590C'), 'Corte general de energía': G('#7A5200', '#E0A100'), 'Falta de agua': G('#0B4F6C', '#1689B8'),
+  'Inundación y eventos climáticos': G('#123E7A', '#2A7BD6'), 'Incidente con múltiples víctimas': G('#7A1150', '#D6338A'), 'Pandemia o brote': G('#4A1F6B', '#8A3FB8'),
+  'Corte del servicio de residuos patológicos': G('#0D4D40', '#14967A'), 'Incidente con materiales peligrosos': G('#8A4A00', '#F57C00'), 'Plan general · base común': G('#2B3A55', '#4B6A9B') };
 const ICO = { 'Incendio': 'local_fire_department', 'Evacuación hospitalaria': 'directions_run', 'Corte general de energía': 'power_off', 'Falta de agua': 'water_drop',
   'Inundación y eventos climáticos': 'flood', 'Incidente con múltiples víctimas': 'personal_injury', 'Pandemia o brote': 'coronavirus',
   'Corte del servicio de residuos patológicos': 'delete', 'Incidente con materiales peligrosos': 'science', 'Plan general · base común': 'menu_book' };
 const ORDEN_PLAN = ['Incendio', 'Evacuación hospitalaria', 'Corte general de energía', 'Falta de agua', 'Inundación y eventos climáticos',
   'Incidente con múltiples víctimas', 'Pandemia o brote', 'Corte del servicio de residuos patológicos', 'Incidente con materiales peligrosos', 'Plan general · base común'];
-const HERR = { 'STAR-H': ['starh.html', 'crisis_alert', '#7A2E0E', 'Evaluación de riesgos (OPS)'], 'PHR': ['phr.html', 'fact_check', '#0B4E45', 'Plan hospitalario de respuesta (OPS)'], 'ISH': ['ish.html', 'health_and_safety', '#1F4E79', 'Índice de Seguridad Hospitalaria (OPS/OMS) · solo hospitales'] };
+const HERR = { 'STAR-H': ['starh.html', 'crisis_alert', G('#7A2E0E', '#E8590C'), 'Evaluación de riesgos (OPS)'], 'PHR': ['phr.html', 'fact_check', G('#3B2A7A', '#6A4FD8'), 'Plan hospitalario de respuesta (OPS)'], 'ISH': ['ish.html', 'health_and_safety', G('#0B4F6C', '#1689B8'), 'Índice de Seguridad Hospitalaria (OPS/OMS) · solo hospitales'] };
 const hash = () => { const o = {}; (location.hash || '').replace(/^#/, '').split('&').forEach(p => { const [k, v] = p.split('='); if (k) o[k] = decodeURIComponent(v || ''); }); return o; };
 const tar = (href, ico, bg, tit, d, chip, data) => `<a class="tar${bg ? '' : ' clara'}" href="${href}" ${bg ? `style="--bg:${bg}"` : ''} ${data || ''}><span class="ico"><span class="ms">${ico}</span></span><span class="t"><b>${E(tit)}</b>${d ? `<span class="d">${E(d)}</span>` : ''}${chip ? `<span class="chip">${E(chip)}</span>` : ''}</span><span class="ms fantasma">${ico}</span></a>`;
 function elegir(id) { S.store.set('esp.ultimo', id); }
@@ -105,11 +107,11 @@ function pintar() {
   const tipos = ORDEN_PLAN.filter(t => planes.some(p => p.tipo === t)).concat([...new Set(planes.map(p => p.tipo))].filter(t => ORDEN_PLAN.indexOf(t) < 0));
   const destCom = e => e.id === 'COE-APTW' ? 'index.html' : 'red.html';
   app.innerHTML = aviso + ayuda()
-    + (com.length ? `<div class="grupo-tit"><span class="ms">groups</span>Comités y COE</div><div class="rejilla">${com.map(e => tar(destCom(e), e.id === 'COE-APTW' ? 'tsunami' : 'local_hospital', e.id === 'COE-APTW' ? '#0B4F6C' : '#1F4E79',
+    + (com.length ? `<div class="grupo-tit"><span class="ms">groups</span>Comités y COE</div><div class="rejilla">${com.map(e => tar(destCom(e), e.id === 'COE-APTW' ? 'tsunami' : 'local_hospital', e.id === 'COE-APTW' ? G('#0A5E4E', '#2A7AD6') : G('#172B4D', '#2F5BEA'),
         e.id === 'COE-APTW' ? 'Comité de crisis El Niño' : e.nombre, e.id === 'COE-APTW' ? 'COEsp de Trelew y Área Programática · por subcomisiones' : 'Comité de emergencia del hospital · reuniones y documentos', e.funcion, `data-id="${E(e.id)}"`)).join('')}</div>` : '')
     + (tipos.length ? `<div class="grupo-tit"><span class="ms">assignment</span>Planes · por tipo</div><div class="rejilla">${tipos.map(t => { const n = new Set(planes.filter(p => p.tipo === t).map(p => p.hospital)).size;
-        return tar('#tipo=' + encodeURIComponent(t), ICO[t] || 'assignment', COLOR[t] || '#37474F', t, n + (n === 1 ? ' hospital' : ' hospitales'), ''); }).join('')}</div>` : '')
-    + (herr.length ? `<div class="grupo-tit"><span class="ms">construction</span>Herramientas OPS/OMS</div><div class="rejilla">${herr.map(e => { const x = HERR[e.id] || ['index.html', 'build', '#37474F', ''];
+        return tar('#tipo=' + encodeURIComponent(t), ICO[t] || 'assignment', COLOR[t] || G('#2B3A55', '#4B6A9B'), t, n + (n === 1 ? ' hospital' : ' hospitales'), ''); }).join('')}</div>` : '')
+    + (herr.length ? `<div class="grupo-tit"><span class="ms">construction</span>Herramientas OPS/OMS</div><div class="rejilla">${herr.map(e => { const x = HERR[e.id] || ['index.html', 'build', G('#2B3A55', '#4B6A9B'), ''];
         return tar(x[0], x[1], x[2], e.nombre, x[3], '', `data-id="${E(e.id)}"`); }).join('')}</div>` : '')
     + `<div class="grupo-tit"><span class="ms">public</span>Para todos</div><div class="rejilla">${tar('agenda.html', 'call', '', 'Agenda telefónica', 'Teléfonos de emergencia y de la red')}${tar('cartografia.html', 'map', '', 'Cartografía', 'Mapa de capas de Trelew')}${tar('fuentes.html', 'menu_book', '', 'Fuentes', 'Bibliografía, normativa, links y cursos')}</div>`
     + (!L.length ? '<p class="vacio">Todavía no tenés espacios asignados. Avisá a Higiene y Seguridad Laboral.</p>' : '');
@@ -120,7 +122,7 @@ function pintarTipo(tipo, L, aviso) {
   const evac = tipo === 'Incendio' ? L.filter(e => /^plan/i.test(e.clase) && e.tipo === 'Evacuación hospitalaria') : [];
   app.innerHTML = aviso + `<div class="miga"><a href="#">Mis espacios</a><span class="ms">chevron_right</span><b>${E(tipo)}</b></div>`
     + `<div class="grupo-tit"><span class="ms">domain</span>Elegí el hospital</div><div class="rejilla">${P.map(p => { const n = ((D.dependencias || {})[p.hospital] || []).length;
-        return tar('#tipo=' + encodeURIComponent(tipo) + '&h=' + encodeURIComponent(p.hospital), ICO[tipo] || 'assignment', COLOR[tipo] || '#37474F', p.hospital, p.codigo && !/^s\/d/i.test(p.codigo) ? p.codigo : 'Código del documento: s/d (revisar)', n ? n + ' dependencias' : 'Sin dependencias: entra directo al plan del hospital'); }).join('') || '<p class="vacio">No tenés planes de este tipo.</p>'}</div>`
+        return tar('#tipo=' + encodeURIComponent(tipo) + '&h=' + encodeURIComponent(p.hospital), ICO[tipo] || 'assignment', COLOR[tipo] || G('#2B3A55', '#4B6A9B'), p.hospital, p.codigo && !/^s\/d/i.test(p.codigo) ? p.codigo : 'Código del documento: s/d (revisar)', n ? n + ' dependencias' : 'Sin dependencias: entra directo al plan del hospital'); }).join('') || '<p class="vacio">No tenés planes de este tipo.</p>'}</div>`
     + (evac.length ? `<p class="nota"><span class="ms" style="font-size:16px">link</span> El plan de incendio va conectado con el de evacuación del mismo hospital: <a href="#tipo=${encodeURIComponent('Evacuación hospitalaria')}">Evacuación hospitalaria</a>.</p>` : '');
 }
 function pintarHospital(tipo, hosp, L, aviso) {
@@ -129,7 +131,7 @@ function pintarHospital(tipo, hosp, L, aviso) {
   if (!p) { app.innerHTML = aviso + '<p class="vacio">No tenés ese plan asignado.</p>'; return; }
   const ir = 'contingencias.html#/';
   app.innerHTML = aviso + `<div class="miga"><a href="#">Mis espacios</a><span class="ms">chevron_right</span><a href="#tipo=${encodeURIComponent(tipo)}">${E(tipo)}</a><span class="ms">chevron_right</span><b>${E(hosp)}</b></div>`
-    + `<div class="grupo-tit"><span class="ms">local_hospital</span>Plan del hospital</div><div class="rejilla">${tar(ir, ICO[tipo] || 'assignment', COLOR[tipo] || '#37474F', tipo + ' · ' + hosp, p.codigo && !/^s\/d/i.test(p.codigo) ? p.codigo : 'Código del documento: s/d (revisar)', 'Abrir en Gestión de contingencias', `data-plan="${E(p.id)}" data-h="${E(hosp)}"`)}</div>`
+    + `<div class="grupo-tit"><span class="ms">local_hospital</span>Plan del hospital</div><div class="rejilla">${tar(ir, ICO[tipo] || 'assignment', COLOR[tipo] || G('#2B3A55', '#4B6A9B'), tipo + ' · ' + hosp, p.codigo && !/^s\/d/i.test(p.codigo) ? p.codigo : 'Código del documento: s/d (revisar)', 'Abrir en Gestión de contingencias', `data-plan="${E(p.id)}" data-h="${E(hosp)}"`)}</div>`
     + (dep.length ? `<div class="grupo-tit"><span class="ms">account_tree</span>Dependencias del ${E(hosp)}</div><div class="rejilla">${dep.map(d => tar(ir, 'home_health', '', d.corto || d.nombre, d.tipo || '', 'Plan propio: s/d (revisar) · rige el del hospital', `data-plan="${E(p.id)}" data-h="${E(hosp)}"`)).join('')}</div>`
       : '<p class="nota">El ' + E(hosp) + ' no tiene dependencias: se trabaja directo en el plan del hospital.</p>');
   app.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => { elegir(a.dataset.plan); try { if (window.GC) GC.setHosp(a.dataset.h); else localStorage.setItem('starh.gc.hosp', JSON.stringify(a.dataset.h)); } catch (e) {} }));
