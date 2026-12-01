@@ -33,6 +33,14 @@ main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
 .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .filtros label{display:flex;gap:6px;align-items:center;min-width:0;max-width:100%;flex:1 1 280px;font-size:12.5px;font-weight:700;color:var(--suave)}.filtros select{min-width:0;width:100%}
 select,input,textarea{font:500 14px 'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--borde);border-radius:10px;padding:8px 10px;background:#fff;color:var(--texto);max-width:100%}
+.tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.tipos button{border:0;border-radius:16px;padding:12px 10px;color:#fff;font:800 14.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;opacity:.55;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tipos button .ms{font-size:24px}.tipos button small{font-weight:600;font-size:11.5px;opacity:.9}
+.tipos button[aria-pressed=true]{opacity:1;outline:3px solid rgba(0,0,0,.18);outline-offset:2px}
+.tipos .t-Interna{background:linear-gradient(120deg,#7A1150 0%,#D6338A 100%)}.tipos .t-Externa{background:linear-gradient(120deg,#123E7A 0%,#2A7BD6 100%)}.tipos .t-Mixta{background:linear-gradient(120deg,#8A4A00 0%,#F57C00 100%)}
+@media(max-width:520px){.tipos button small{display:none}}
+.chips .baja{opacity:.5;text-decoration:line-through}
+.listit{font-size:12.5px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.05em;margin:0 2px 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .chips button{border:1.5px solid var(--borde);background:#fff;border-radius:999px;padding:6px 12px;font:600 13px 'Plus Jakarta Sans',sans-serif;color:var(--fuerte);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chips button[aria-pressed=true]{background:var(--fuerte);border-color:var(--fuerte);color:#fff}
@@ -76,7 +84,7 @@ footer{text-align:center;padding:10px 16px 28px}footer img{width:66.67%;min-widt
 <body>
 <header class="barra">
   <a class="icono" href="index.html" aria-label="Inicio"><span class="ms">home</span></a>
-  <h1>Roles de llamada<small>Cadena de llamadas por establecimiento y contingencia</small></h1>
+  <h1>Roles de llamada<small>Protocolos de comunicación interna, externa y mixta</small></h1>
   <button class="icono" type="button" onclick="window.print()" aria-label="Imprimir el cartel"><span class="ms">print</span></button>
 </header>
 <main id="app"><p class="sub">Cargando…</p></main>
@@ -90,6 +98,7 @@ footer{text-align:center;padding:10px 16px 28px}footer img{width:66.67%;min-widt
 const S = window.STARH, E = S.esc, app = document.getElementById('app');
 const SD = 's/d (revisar)';
 const qs = new URLSearchParams(location.search);
+let tipoC = qs.get('tipo') || S.store.get('roles.tipo', 'Interna');
 let D = null, est = qs.get('est') || S.store.get('roles.est', 'Hospital María Humphreys'), cont = qs.get('cont') || S.store.get('roles.cont', ''), turno = S.store.get('roles.turno', 0);
 const vacio = v => !String(v == null ? '' : v).trim() || /s\/d/i.test(String(v));
 const val = v => vacio(v) ? `<span class="sd">${E(String(v || '').trim() || SD)}</span>` : E(v);
@@ -98,6 +107,21 @@ const tipoDe = n => { const e = (D.establecimientos || []).find(x => x.nombre ==
 // 22/11/2026 · «COEsp · parte externa» tiene sus propias situaciones (niveles del circuito de alerta), no las contingencias del hospital.
 const contsDe = n => { const e = (D.establecimientos || []).find(x => x.nombre === n); return (e && e.conts) || D.contingencias; };
 const esCoe = n => tipoDe(n) === 'COEsp';
+// 01/12/2026 · Belén: primero se elige COMUNICACIÓN INTERNA / EXTERNA / MIXTA y después el protocolo de comunicación de esa lista.
+// La lista viene de la hoja «ROLES · PROTOCOLOS DE COMUNICACIÓN» (D.protocolos). Los del COEsp (parte externa) usan su propio ámbito.
+const COESP = 'COEsp · parte externa';
+const TIPOS = [['Interna', 'home_work', 'Dentro del establecimiento y con el Área Programática'], ['Externa', 'public', 'Con organismos de afuera'], ['Mixta', 'sync_alt', 'Empieza afuera y activa adentro, o al revés']];
+const protDe = (n, amb) => (D.protocolos || []).find(p => p.nombre === n && (!amb || p.ambito === amb)) || (D.protocolos || []).find(p => p.nombre === n);
+const listaTipo = t => (D.protocolos || []).filter(p => p.tipo === t).sort((a, b) => (b.activo - a.activo) || (a.orden - b.orden));
+const estDeProt = p => p && p.ambito === COESP ? COESP : (esCoe(est) ? S.store.get('roles.estH', 'Hospital María Humphreys') : est);
+// Acomoda tipo, protocolo y establecimiento entre sí. Devuelve true si cambió el establecimiento (hay que volver a leer).
+function acomodar() {
+  let p = protDe(cont, esCoe(est) ? COESP : 'Establecimientos');
+  if (!p) { p = listaTipo(tipoC).find(x => x.activo) || (D.protocolos || []).find(x => x.activo); cont = p ? p.nombre : ''; }
+  if (p) tipoC = p.tipo;
+  const e2 = estDeProt(p); if (e2 !== est) { est = e2; return true; }
+  return false;
+}
 const esModelo = n => (D.modelos || []).indexOf(n) >= 0;
 function resolver(n, c, t) {
   const T = D.turnos[t], de = a => D.filas.filter(f => f.ambito === a && f.cont === c && (f.turno === T || f.turno === D.ambos)).sort((a, b) => (+a.paso || 0) - (+b.paso || 0));
@@ -115,7 +139,7 @@ async function cargar() {
     D = r;
     const todos = D.establecimientos.map(e => e.nombre).concat(D.puede ? D.modelos : []);
     if (todos.indexOf(est) < 0) est = todos[0];
-    if (contsDe(est).indexOf(cont) < 0) cont = contsDe(est)[0];
+    if (acomodar()) { cargar(); return; }
     D.fichaDe = est;
     pintar();
   } catch (e) {
@@ -124,9 +148,11 @@ async function cargar() {
   }
 }
 function pintar() {
-  S.store.set('roles.est', est); S.store.set('roles.cont', cont); S.store.set('roles.turno', turno);
+  S.store.set('roles.est', est); S.store.set('roles.cont', cont); S.store.set('roles.turno', turno); S.store.set('roles.tipo', tipoC);
+  if (!esCoe(est)) S.store.set('roles.estH', est);
+  const PA = protDe(cont, esCoe(est) ? COESP : 'Establecimientos');
   const R = resolver(est, cont, turno), res = (D.resumen || {})[est];
-  const opts = D.establecimientos.map(e => `<option ${e.nombre === est ? 'selected' : ''}>${E(e.nombre)}</option>`).join('')
+  const opts = D.establecimientos.filter(e => e.nombre !== COESP).map(e => `<option ${e.nombre === est ? 'selected' : ''}>${E(e.nombre)}</option>`).join('')
     + (D.puede ? `<optgroup label="Modelos comunes (por tipo)">${D.modelos.map(m => `<option ${m === est ? 'selected' : ''}>${E(m)}</option>`).join('')}</optgroup>` : '');
   const origen = R.origen === 'propio' ? '<span class="chip c-prop">Propio del establecimiento</span>' : R.origen === 'modelo' ? `<span class="chip c-mod">${esModelo(est) ? 'Modelo común' : 'Del modelo común: ' + E(tipoDe(est).replace('MODELO · ', ''))}</span>` : '<span class="chip c-sin">Sin cargar</span>';
   const sdN = R.pasos.reduce((n, p) => n + ['llama', 'aquien', 'numero', 'alterno', 'decir'].filter(k => vacio(p[k])).length, 0);
@@ -134,22 +160,26 @@ function pintar() {
   
   <details class="ayuda no-imp"><summary><span class="ms">help</span> Ayuda</summary>
     <p><b>Qué es.</b> El rol de llamada dice, para cada establecimiento y cada contingencia, <b>quién llama a quién, en qué orden, a qué número, qué hacer si no atiende y qué decir</b>. Lo que hace cada rol después de la llamada está en las tarjetas y en los planes de contingencia (no se repite acá).</p>
-    <p><b>Cómo se usa.</b> Elegí el establecimiento, la contingencia y el turno. El paso 0 (naranja) es el primer aviso. Los datos que faltan se ven en naranja como «s/d (revisar)». El punto de cada contingencia es verde si está completa en los dos turnos, naranja si tiene datos que faltan y gris si no está cargada.</p>
+    <p><b>Cómo se usa.</b> Elegí el tipo de comunicación (interna, externa o mixta), después el protocolo de comunicación de esa lista, el establecimiento y el turno. El paso 0 (naranja) es el primer aviso. Los datos que faltan se ven en naranja como «s/d (revisar)». El punto de cada contingencia es verde si está completa en los dos turnos, naranja si tiene datos que faltan y gris si no está cargada.</p>
     <p><b>Modelo común y lo propio.</b> Hay un modelo por tipo de establecimiento (hospital con seguridad privada, hospital sin seguridad privada y CAPS). Si un establecimiento no tiene pasos propios para una contingencia, se muestra el modelo de su tipo. Cuando se cargan pasos propios, reemplazan al modelo solo para ese establecimiento, esa contingencia y ese turno.</p>
+    <p><b>Tipos de comunicación.</b> <b>Interna</b>: dentro del establecimiento y con el Área Programática (por ejemplo, cuando el Área Programática deriva pacientes o el hospital le pide apoyo). <b>Externa</b>: con organismos de afuera (los niveles del COEsp, parte externa). <b>Mixta</b>: empieza afuera y activa adentro, o al revés (por ejemplo, Defensa Civil activa el COE y pide la activación interna).</p>
+    ${D.puede ? '<p><b>Protocolos nuevos.</b> «Nuevo protocolo de comunicación» agrega uno a la lista (nombre, tipo y si vale para hospitales y CAPS o para el COEsp). El botón «Protocolo», al lado del título, cambia el nombre o el tipo, o lo da de baja. La lista está en la hoja «ROLES · PROTOCOLOS DE COMUNICACIÓN» del libro de la app.</p>' : ''}
     <p><b>Turnos.</b> Días hábiles de 7 a 19 h, y noche, fines de semana y feriados. Un paso marcado «Los dos turnos» vale para ambos.</p>
     <p><b>Cartel.</b> El botón de imprimir arma el cartel para pegar junto al teléfono: sin botones ni protocolos. La planilla (CSV) se abre en Google Sheets o Excel.</p>
     ${D.puede ? `<p><b>Administración (carga).</b> «Agregar paso», el lápiz para corregir y el tacho para quitar. «Copiar el modelo» crea los pasos propios del establecimiento a partir del modelo de su tipo, para completarlos. En la carga podés elegir un contacto de la ficha del establecimiento para no escribir el número dos veces. Todo cambio queda en el REGISTRO de la app. Los datos se guardan en la hoja ROLES DE LLAMADA del libro de la app.</p>` : '<p>Con tu usuario podés ver e imprimir; la carga la hace Higiene y Seguridad Laboral.</p>'}
     <p><b>Protocolos relacionados.</b> Al final de cada rol se listan los protocolos escritos que ya existen (por ejemplo, el rol de llamada ante principio de incendio del HMH), con la indicación de si valen para <b>todo el procedimiento</b> o para <b>qué pasos</b>. Se abren en Drive. Para vincular uno, se abre «Corregir» en el paso y se sube un PDF o un Word, se pega el enlace de un Doc o PDF de Drive o se elige uno ya cargado (hasta 5 por paso); «Vale para todo» lo suma a todos los pasos. No salen en el cartel.</p>
     <p><b>Fundamento.</b> LEY: Dto. 351/79, cap. 18 (protección contra incendios; artículo exacto s/d, revisar). MEJORA / buena práctica: OPS 2023, plan hospitalario de respuesta (activación y comunicación); Vítolo 2026.</p>
   </details>
+  <div class="tipos no-imp" role="group" aria-label="Tipo de comunicación">${TIPOS.map(t => `<button type="button" class="t-${t[0]}" data-tipo="${t[0]}" aria-pressed="${t[0] === tipoC}"><span class="ms">${t[1]}</span>Comunicación ${t[0].toLowerCase()}<small>${E(t[2])}</small></button>`).join('')}</div>
+  <div class="listit no-imp">Protocolos de comunicación ${E(tipoC.toLowerCase())}${D.puede ? ' <button class="btn" type="button" id="bProtNuevo"><span class="ms">add</span>Nuevo protocolo de comunicación</button>' : ''}</div>
+  <div class="chips no-imp" role="group" aria-label="Protocolo de comunicación">${listaTipo(tipoC).filter(p => p.activo || D.puede).map(p => { const s = p.activo ? estadoCont(p.ambito === COESP ? COESP : estDeProt(p), p.nombre) : ''; return `<button type="button" class="${p.activo ? '' : 'baja'}" data-c="${E(p.nombre)}" data-amb="${E(p.ambito)}" aria-pressed="${p.nombre === cont && (p.ambito === COESP) === esCoe(est)}" title="${p.activo ? '' : 'Dado de baja'}"><span class="pt ${s}"></span>${E(p.nombre)}</button>`; }).join('') || '<span class="sub">Todavía no hay protocolos de este tipo.</span>'}</div>
   <div class="filtros no-imp">
-    <label>Establecimiento <select id="sEst">${opts}</select></label>
+    ${esCoe(est) ? `<label>Ámbito <select disabled><option>${E(COESP)}</option></select></label>` : `<label>Establecimiento <select id="sEst">${opts}</select></label>`}
     <label>Turno <select id="sTur">${D.turnos.map((t, i) => `<option value="${i}" ${i === turno ? 'selected' : ''}>${E(t)}</option>`).join('')}</select></label>
   </div>
-  <div class="chips no-imp" role="group" aria-label="Contingencia">${contsDe(est).map(c => { const s = estadoCont(est, c); return `<button type="button" data-c="${E(c)}" aria-pressed="${c === cont}"><span class="pt ${s}"></span>${E(c)}</button>`; }).join('')}</div>
   <section class="card">
     <div class="solo-imp"><b style="font-size:18pt">ROL DE LLAMADA · ${E(cont.toUpperCase())}</b><br>${E(est)} · ${E(D.turnos[turno])}</div>
-    <div class="no-imp"><h2>${E(cont)}</h2><div class="sub">${E(est)} · ${E(D.turnos[turno])} · ${origen}${R.pasos.length ? ` · ${R.pasos.length} pasos · ${sdN ? `<span class="sd">${sdN} datos en s/d</span>` : 'sin datos pendientes'}` : ''}${res && !esModelo(est) ? ` · ${res.completas} de ${res.total} contingencias completas` : ''}</div></div>
+    <div class="no-imp"><h2>${E(cont)}${D.puede && PA ? ` <button class="btn" type="button" id="bProtEd" title="Cambiar nombre, tipo o dar de baja"><span class="ms">edit</span>Protocolo</button>` : ''}</h2>${PA ? `<div class="sub">Comunicación ${E(PA.tipo.toLowerCase())}${PA.activo ? '' : ' · <b>dado de baja</b>'}</div>` : ''}<div class="sub">${E(est)} · ${E(D.turnos[turno])} · ${origen}${R.pasos.length ? ` · ${R.pasos.length} pasos · ${sdN ? `<span class="sd">${sdN} datos en s/d</span>` : 'sin datos pendientes'}` : ''}${res && !esModelo(est) ? ` · ${res.completas} de ${res.total} contingencias completas` : ''}</div></div>
     ${R.pasos.length ? R.pasos.map(p => `<div class="paso"><div class="num ${+p.paso === 0 ? 'cero' : ''}">${E(p.paso)}</div><div>
       <div class="linea"><b>${val(p.llama)}</b> llama a <b>${val(p.aquien)}</b> · ${telHtml(p.numero)}${p.agendaNombre ? ` <span class="chip c-mod no-imp" title="${E(p.agendaNombre)}">de la agenda</span>` : ''}</div>
       <div class="mini">Si no atiende: ${val(p.alterno)}${p.turno === D.ambos ? '' : ` · <span class="no-imp">solo ${E(p.turno)}</span>`}</div>
@@ -167,15 +197,40 @@ function pintar() {
   </section>
   ${D.ficha && D.ficha.cadena && !esModelo(est) ? `<section class="card no-imp"><h2>Cadena de llamadas escrita en la ficha</h2><div class="cadena">${E(D.ficha.cadena)}</div></section>` : ''}
   <p class="sub solo-imp">${E(new Date().toLocaleDateString('es-AR'))} · Higiene y Seguridad Laboral</p>`;
-  document.getElementById('sEst').onchange = ev => { est = ev.target.value; app.querySelector('.card').style.opacity = .5; cargar(); };
+  app.querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => { if (tipoC === b.dataset.tipo) return; tipoC = b.dataset.tipo; const p = listaTipo(tipoC).find(x => x.activo); cont = p ? p.nombre : ''; const e2 = estDeProt(p); if (e2 !== est) { est = e2; cargar(); } else pintar(); });
+  const bpn = document.getElementById('bProtNuevo'); if (bpn) bpn.onclick = () => protEditar(null);
+  const bpe = document.getElementById('bProtEd'); if (bpe) bpe.onclick = () => protEditar(PA);
+  const sE = document.getElementById('sEst'); if (sE) sE.onchange = ev => { est = ev.target.value; app.querySelector('.card').style.opacity = .5; cargar(); };
   document.getElementById('sTur').onchange = ev => { turno = +ev.target.value; pintar(); };
-  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cont = b.dataset.c; pintar(); });
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cont = b.dataset.c; const p = protDe(cont, b.dataset.amb), e2 = estDeProt(p); if (e2 !== est) { est = e2; cargar(); } else pintar(); });
   app.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editar(D.filas.find(f => f.id === b.dataset.ed)));
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => quitar(b.dataset.del));
   const bn = document.getElementById('bNuevo'); if (bn) bn.onclick = () => editar(null);
   const bc = document.getElementById('bCopiar'); if (bc) bc.onclick = () => copiarModelo(R.pasos);
   app.querySelectorAll('[data-ptodo]').forEach(b => b.onclick = () => protTodo(R, +b.dataset.ptodo));
   const bv = document.getElementById('bCsv'); if (bv) bv.onclick = () => csv(R.pasos);
+}
+// 01/12/2026 · Alta y corrección de protocolos de comunicación (solo Administración). Cambiar el nombre actualiza los pasos que lo usan.
+function protEditar(p) {
+  const f = document.getElementById('fPaso'), dlg = document.getElementById('dlg');
+  f.innerHTML = `<h3>${p ? 'Corregir protocolo de comunicación' : 'Nuevo protocolo de comunicación'}</h3>
+    <label>Nombre<input name="nombre" required maxlength="200" value="${E(p ? p.nombre : '')}" placeholder="El Área Programática deriva pacientes"></label>
+    <div class="dos"><label>Tipo<select name="tipo">${(D.tipos || ['Interna', 'Externa', 'Mixta']).map(t => `<option ${t === (p ? p.tipo : tipoC) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label>Vale para<select name="ambito" ${p ? 'disabled' : ''}><option value="Establecimientos" ${p && p.ambito === COESP ? '' : 'selected'}>Hospitales y CAPS</option><option value="${E(COESP)}" ${p && p.ambito === COESP ? 'selected' : ''}>${E(COESP)}</option></select></label></div>
+    ${p ? `<label>Estado<select name="estado"><option ${p.activo ? 'selected' : ''}>Activo</option><option value="Baja" ${p.activo ? '' : 'selected'}>Dado de baja (deja de aparecer; los pasos se conservan)</option></select></label>` : ''}
+    <p class="sub">${p ? 'Si cambiás el nombre, los pasos ya cargados pasan al nombre nuevo.' : 'Después de guardarlo, elegilo en la lista y cargá sus pasos.'} También se corrige en la hoja «ROLES · PROTOCOLOS DE COMUNICACIÓN».</p>
+    <div class="msg" id="fMsg"></div>
+    <div class="pie-f"><button class="btn" type="button" id="fCan">Cancelar</button><button class="btn pri" type="submit">Guardar</button></div>`;
+  document.getElementById('fCan').onclick = () => dlg.close();
+  f.onsubmit = async ev => {
+    ev.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true; const fm = document.getElementById('fMsg'); fm.textContent = 'Guardando…'; fm.className = 'msg';
+    const d = { id: p ? p.id : '', nombre: f.elements.nombre.value.trim(), tipo: f.elements.tipo.value, ambito: p ? p.ambito : f.elements.ambito.value, estado: f.elements.estado ? f.elements.estado.value : 'Activo' };
+    try { const r = await S.api('roles_comunicacion_guardar', { protocolo: d }); if (!r || !r.ok) throw r;
+      dlg.close(); tipoC = d.tipo; cont = d.nombre; if (d.ambito === COESP) est = COESP; else if (esCoe(est)) est = S.store.get('roles.estH', 'Hospital María Humphreys');
+      await cargar(); msg('Guardado ✓' + (r.pasos ? ' · ' + r.pasos + ' pasos pasaron al nombre nuevo' : '')); }
+    catch (e) { fm.textContent = 'No se pudo guardar: ' + ((e && (e.error || e.message)) || 'sin conexión'); fm.className = 'msg mal'; b.disabled = false; }
+  };
+  dlg.showModal();
 }
 // 01/12/2026 · Belén: sin etiquetas ni citas por paso; los protocolos van juntos al final, «Protocolos relacionados»,
 // diciendo si valen para todo el procedimiento o para qué pasos. Se arma con los protocolos cargados en cada paso.
