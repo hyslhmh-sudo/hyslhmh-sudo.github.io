@@ -110,6 +110,7 @@ const esCoe = n => tipoDe(n) === 'COEsp';
 // 01/12/2026 · Belén: primero se elige COMUNICACIÓN INTERNA / EXTERNA / MIXTA y después el protocolo de comunicación de esa lista.
 // La lista viene de la hoja «ROLES · PROTOCOLOS DE COMUNICACIÓN» (D.protocolos). Los del COEsp (parte externa) usan su propio ámbito.
 const COESP = 'COEsp · parte externa';
+const espera = () => { const c = app.querySelector('.card'); if (c) { c.style.opacity = .5; c.querySelector('h2') && (c.querySelector('h2').textContent = 'Cargando…'); } };
 const TIPOS = [['Interna', 'home_work', 'Dentro del establecimiento y con el Área Programática'], ['Externa', 'public', 'Con organismos de afuera'], ['Mixta', 'sync_alt', 'Empieza afuera y activa adentro, o al revés']];
 const protDe = (n, amb) => (D.protocolos || []).find(p => p.nombre === n && (!amb || p.ambito === amb)) || (D.protocolos || []).find(p => p.nombre === n);
 const listaTipo = t => (D.protocolos || []).filter(p => p.tipo === t).sort((a, b) => (b.activo - a.activo) || (a.orden - b.orden));
@@ -197,12 +198,12 @@ function pintar() {
   </section>
   ${D.ficha && D.ficha.cadena && !esModelo(est) ? `<section class="card no-imp"><h2>Cadena de llamadas escrita en la ficha</h2><div class="cadena">${E(D.ficha.cadena)}</div></section>` : ''}
   <p class="sub solo-imp">${E(new Date().toLocaleDateString('es-AR'))} · Higiene y Seguridad Laboral</p>`;
-  app.querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => { if (tipoC === b.dataset.tipo) return; tipoC = b.dataset.tipo; const p = listaTipo(tipoC).find(x => x.activo); cont = p ? p.nombre : ''; const e2 = estDeProt(p); if (e2 !== est) { est = e2; cargar(); } else pintar(); });
+  app.querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => { if (tipoC === b.dataset.tipo) return; tipoC = b.dataset.tipo; const p = listaTipo(tipoC).find(x => x.activo); cont = p ? p.nombre : ''; const e2 = estDeProt(p); if (e2 !== est) { est = e2; espera(); cargar(); } else pintar(); });
   const bpn = document.getElementById('bProtNuevo'); if (bpn) bpn.onclick = () => protEditar(null);
   const bpe = document.getElementById('bProtEd'); if (bpe) bpe.onclick = () => protEditar(PA);
   const sE = document.getElementById('sEst'); if (sE) sE.onchange = ev => { est = ev.target.value; app.querySelector('.card').style.opacity = .5; cargar(); };
   document.getElementById('sTur').onchange = ev => { turno = +ev.target.value; pintar(); };
-  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cont = b.dataset.c; const p = protDe(cont, b.dataset.amb), e2 = estDeProt(p); if (e2 !== est) { est = e2; cargar(); } else pintar(); });
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cont = b.dataset.c; const p = protDe(cont, b.dataset.amb), e2 = estDeProt(p); if (e2 !== est) { est = e2; espera(); cargar(); } else pintar(); });
   app.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editar(D.filas.find(f => f.id === b.dataset.ed)));
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => quitar(b.dataset.del));
   const bn = document.getElementById('bNuevo'); if (bn) bn.onclick = () => editar(null);
