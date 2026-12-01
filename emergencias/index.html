@@ -490,6 +490,7 @@ const MODS = [
   { k: 'carto', grupo: 'prep', t: 'Cartografía', r: 'Láminas y mapas: antecedentes, relieve y establecimientos.', d: 'Láminas en PDF: inundaciones, relieve y establecimientos.', ico: 'map', href: 'cartografia.html', flag: null },
   // 15/11/2026 · Vulnerabilidad social por barrio (Belén: «agregar un poco de este tema, siempre que permita info con propósito»). Lista cerrada: Administración y PERMISOS «Vulnerabilidad social».
   { k: 'vuln', grupo: 'prep', t: 'Vulnerabilidad social por barrio', r: 'Barrios a mirar primero ante lluvia o inundación (Trelew).', d: 'Barrios a priorizar ante lluvia o inundación (Trelew).', ico: 'diversity_3', href: 'vulnerabilidad.html', flag: null },
+  { k: 'pac', grupo: 'prep', t: 'Pacientes con necesidades especiales', r: 'Cantidades por ciudad y barrio; carga en el libro de tu ciudad.', d: 'Cantidades por ciudad, tipo y barrio (sin datos personales en pantalla). Quien carga abre el libro de su ciudad.', ico: 'accessible', href: 'red.html#pac', flag: null }, // 30/11/2026 · SC-03 (Belén: la carga de pacientes es tarea de SC-03)
   { k: 'deriv', grupo: 'gem', t: 'Derivaciones y albergues · COEsp', r: 'Receptoras, albergues y criterios por localidad.', d: 'Receptoras, albergues y criterios por localidad.', ico: 'night_shelter', href: 'derivaciones.html', flag: null, bg: 'linear-gradient(120deg,#3A1F7A 0%,#6A4FD8 100%)' },
   { k: 'subcom', grupo: 'coesp', t: 'Subcomisiones de trabajo', r: 'Mandato, integrantes y tareas de cada subcomisión.', d: 'Mandato, integrantes y avance de las tareas de cada subcomisión del COEsp.', ico: 'workspaces', href: 'subcomisiones.html', flag: null }, // 30/11/2026 · Subcomisiones de trabajo: todos ven, edita Administración
   { k: 'red', grupo: 'coesp', t: 'Reuniones, acuerdos y documentos', r: 'Actas, acuerdos, documentos y enlaces del COEsp.', d: 'Reuniones, acuerdos, documentos y enlaces.', ico: 'event_note', href: 'red.html', flag: 'red', c: '#172B4D', cc: '#E6EAF2' }, // 06/11/2026 · Rediseño (v0)
@@ -841,7 +842,7 @@ function pintar() {
   // 14/11/2026 · Ficha del establecimiento: la ven Administración y los referentes de los rurales (establecimiento en ACCESOS).
   const RURALES = ['HOSPITAL RURAL GAIMAN', 'HOSPITAL RURAL DOLAVON', 'HOSPITAL RURAL LAS PLUMAS', 'HOSPITAL RURAL PASO DE INDIOS', 'HOSPITAL RURAL CAMARONES', 'PUESTO SANITARIO 28 DE JULIO', 'PUESTO SANITARIO DIQUE FLORENTINO AMEGHINO', 'PUESTO SANITARIO CERRO CÓNDOR', 'PUESTO SANITARIO LOS ALTARES', 'PUESTO SANITARIO EL MIRASOL', 'PUESTO SANITARIO GARAYALDE'];
   const esReferenteRural = !!(u && (u.estab || []).some(e => RURALES.indexOf(String(e).toUpperCase()) >= 0));
-  const VIS = !u ? [] : ['elnino', 'agenda', 'phr', 'estab', 'transp', 'carto', 'deriv', 'red', 'subcom', 'anexos', 'coe', 'fuentes', 'imp', 'starh', 'ish'].concat(esReferenteRural ? ['ficha'] : []).concat(u && (u.niveles || {})['Vulnerabilidad social'] ? ['vuln'] : []); // 15/11/2026 · Vulnerabilidad social: solo con permiso
+  const VIS = !u ? [] : ['elnino', 'agenda', 'phr', 'estab', 'transp', 'carto', 'deriv', 'red', 'subcom', 'anexos', 'coe', 'fuentes', 'imp', 'starh', 'ish'].concat(esReferenteRural ? ['ficha'] : []).concat(u && (u.niveles || {})['Vulnerabilidad social'] ? ['vuln'] : []).concat(u && ((u.niveles || {})['Pacientes con necesidades especiales'] || (u.niveles || {})['Pacientes · listado con datos']) ? ['pac'] : []); // 15/11/2026 · Vulnerabilidad social: solo con permiso
   const OTRO_TXT = { imp: 'Formularios PHR, en blanco o con lo cargado.' };
   // 13/11/2026 · Inicio más compacto (Belén: «más intuitiva, cómoda»): mientras el Tablero de control está en revisión va como tarjeta chica en «COEsp, documentos y apoyo».
   const CTRL_CHICO = { grupo: 'gem', t: 'Tablero de control (en revisión)', c: '#F57C00', cc: '#FFF0E0' };
@@ -897,12 +898,14 @@ function pintar() {
   // el inicio se ordena por subcomisión del COEsp (SC-01 a SC-06), con el color de cada una; después «COEsp · general», «Planes del hospital · HySL»
   // y Fuentes. «Evolución del evento · El Niño» sigue arriba de todo (no va en SC-06). Una subcomisión sin tarjetas para el usuario no se muestra.
   // Para mover una tarjeta de subcomisión, cambiar su clave (k) de lista acá.
+  // 30/11/2026 (Belén, hoja DEFINICIÓN DE SUBCOMISIONES): Vulnerabilidad pasa a SC-05; SC-03 = Pacientes; Roles de llamada sale del inicio
+  // («no es real, es un borrador; lo trabajo yo»): Belén entra directo a roles-llamada.html.
   const SC_INI = [
     ['crisis_alert', 'Subcomisión 1 · Evaluación de riesgos', '#7A2E0E', '#E8590C', ['starh', 'ish', 'phr', 'imp']],
     ['ambulance', 'Subcomisión 2 · Derivaciones y traslados', '#7A1150', '#D6338A', ['deriv', 'transp']],
-    ['accessible', 'Subcomisión 3 · Población con necesidades especiales', '#4A1F6B', '#8A3FB8', ['vuln']],
-    ['campaign', 'Subcomisión 4 · Comunicación', '#6B5A00', '#C9A227', ['roles', 'agenda']],
-    ['map', 'Subcomisión 5 · Información, territorio y recursos', '#0B4E45', '#25A283', ['ficha', 'estab', 'carto']],
+    ['accessible', 'Subcomisión 3 · Población con necesidades especiales', '#4A1F6B', '#8A3FB8', ['pac']],
+    ['campaign', 'Subcomisión 4 · Comunicación', '#6B5A00', '#C9A227', ['agenda']],
+    ['map', 'Subcomisión 5 · Información, territorio y recursos', '#0B4E45', '#25A283', ['ficha', 'estab', 'carto', 'vuln']],
     ['monitor_heart', 'Subcomisión 6 · Monitoreo epidemiológico', '#0B4F6C', '#1689B8', []],
     ['groups', 'COEsp · general', '', '', ['subcom', 'red', 'coe', 'anexos', 'control']],
     ['directions_run', 'Planes del hospital · Higiene y Seguridad Laboral', '#911C1C', '#CE2E2E', ['evac']]
