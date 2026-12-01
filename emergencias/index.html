@@ -490,6 +490,7 @@ const MODS = [
   { k: 'carto', grupo: 'prep', t: 'Cartografía', r: 'Láminas y mapas: antecedentes, relieve y establecimientos.', d: 'Láminas en PDF: inundaciones, relieve y establecimientos.', ico: 'map', href: 'cartografia.html', flag: null },
   // 15/11/2026 · Vulnerabilidad social por barrio (Belén: «agregar un poco de este tema, siempre que permita info con propósito»). Lista cerrada: Administración y PERMISOS «Vulnerabilidad social».
   { k: 'vuln', grupo: 'prep', t: 'Vulnerabilidad social por barrio', r: 'Barrios a mirar primero ante lluvia o inundación (Trelew).', d: 'Barrios a priorizar ante lluvia o inundación (Trelew).', ico: 'diversity_3', href: 'vulnerabilidad.html', flag: null },
+  { k: 'sc6', grupo: 'prep', t: 'Monitoreo epidemiológico', r: 'Mandato, integrantes, tareas y comentarios de la Subcomisión 6.', d: 'Vigilancia epidemiológica y zoonótica, alerta a guardias y CAPS, stock de medicamentos y vacunas. Mandato, integrantes, tareas y comentarios.', ico: 'monitor_heart', href: 'subcomisiones.html#SC-06', flag: null }, // 30/11/2026 · Belén: «no está anotada la comisión 6»
   { k: 'pac', grupo: 'prep', t: 'Pacientes con necesidades especiales', r: 'Cantidades por ciudad y barrio; carga en el libro de tu ciudad.', d: 'Cantidades por ciudad, tipo y barrio (sin datos personales en pantalla). Quien carga abre el libro de su ciudad.', ico: 'accessible', href: 'red.html#pac', flag: null }, // 30/11/2026 · SC-03 (Belén: la carga de pacientes es tarea de SC-03)
   { k: 'deriv', grupo: 'gem', t: 'Derivaciones y albergues · COEsp', r: 'Receptoras, albergues y criterios por localidad.', d: 'Receptoras, albergues y criterios por localidad.', ico: 'night_shelter', href: 'derivaciones.html', flag: null, bg: 'linear-gradient(120deg,#3A1F7A 0%,#6A4FD8 100%)' },
   { k: 'subcom', grupo: 'coesp', t: 'Subcomisiones de trabajo', r: 'Mandato, integrantes y tareas de cada subcomisión.', d: 'Mandato, integrantes y avance de las tareas de cada subcomisión del COEsp.', ico: 'workspaces', href: 'subcomisiones.html', flag: null }, // 30/11/2026 · Subcomisiones de trabajo: todos ven, edita Administración
@@ -843,7 +844,7 @@ function pintar() {
   const RURALES = ['HOSPITAL RURAL GAIMAN', 'HOSPITAL RURAL DOLAVON', 'HOSPITAL RURAL LAS PLUMAS', 'HOSPITAL RURAL PASO DE INDIOS', 'HOSPITAL RURAL CAMARONES', 'PUESTO SANITARIO 28 DE JULIO', 'PUESTO SANITARIO DIQUE FLORENTINO AMEGHINO', 'PUESTO SANITARIO CERRO CÓNDOR', 'PUESTO SANITARIO LOS ALTARES', 'PUESTO SANITARIO EL MIRASOL', 'PUESTO SANITARIO GARAYALDE'];
   const esReferenteRural = !!(u && (u.estab || []).some(e => RURALES.indexOf(String(e).toUpperCase()) >= 0));
   // 30/11/2026 · «Reuniones, acuerdos y documentos» (red): solo Administración (Belén: «pasar todo a Administración»).
-  const VIS = !u ? [] : ['elnino', 'agenda', 'phr', 'estab', 'transp', 'carto', 'deriv', 'subcom', 'anexos', 'coe', 'fuentes', 'imp', 'starh', 'ish'].concat(esReferenteRural ? ['ficha'] : []).concat(u && (u.niveles || {})['Vulnerabilidad social'] ? ['vuln'] : []).concat(u && ((u.niveles || {})['Pacientes con necesidades especiales'] || (u.niveles || {})['Pacientes · listado con datos']) ? ['pac'] : []); // 15/11/2026 · Vulnerabilidad social: solo con permiso
+  const VIS = !u ? [] : ['elnino', 'agenda', 'phr', 'estab', 'transp', 'carto', 'deriv', 'subcom', 'sc6', 'anexos', 'coe', 'fuentes', 'imp', 'starh', 'ish'].concat(esReferenteRural ? ['ficha'] : []).concat(u && (u.niveles || {})['Vulnerabilidad social'] ? ['vuln'] : []).concat(u && ((u.niveles || {})['Pacientes con necesidades especiales'] || (u.niveles || {})['Pacientes · listado con datos']) ? ['pac'] : []); // 15/11/2026 · Vulnerabilidad social: solo con permiso
   const OTRO_TXT = { imp: 'Formularios PHR, en blanco o con lo cargado.' };
   // 13/11/2026 · Inicio más compacto (Belén: «más intuitiva, cómoda»): mientras el Tablero de control está en revisión va como tarjeta chica en «COEsp, documentos y apoyo».
   const CTRL_CHICO = { grupo: 'gem', t: 'Tablero de control (en revisión)', c: '#F57C00', cc: '#FFF0E0' };
@@ -907,7 +908,7 @@ function pintar() {
     ['accessible', 'Subcomisión 3 · Población con necesidades especiales', '#4A1F6B', '#8A3FB8', ['pac']],
     ['campaign', 'Subcomisión 4 · Comunicación', '#6B5A00', '#C9A227', ['agenda']],
     ['map', 'Subcomisión 5 · Información, territorio y recursos', '#0B4E45', '#25A283', ['ficha', 'estab', 'carto', 'vuln']],
-    ['monitor_heart', 'Subcomisión 6 · Monitoreo epidemiológico', '#0B4F6C', '#1689B8', []],
+    ['monitor_heart', 'Subcomisión 6 · Monitoreo epidemiológico', '#0B4F6C', '#1689B8', ['sc6']],
     ['groups', 'COEsp · general', '', '', ['subcom', 'red', 'coe', 'anexos', 'control']],
     ['directions_run', 'Planes del hospital · Higiene y Seguridad Laboral', '#911C1C', '#CE2E2E', ['evac']]
   ];

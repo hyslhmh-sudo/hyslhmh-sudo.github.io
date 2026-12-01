@@ -78,7 +78,7 @@ const S = window.STARH, E = S.esc, app = document.getElementById('app');
 const EST_COLOR = { 'Pendiente': '#F57C00', 'En curso': '#2F5BEA', 'Completada': '#1E7B4B', 'Reprogramada': '#6B7A90' };
 const ICO = { 'SC-01': 'crisis_alert', 'SC-02': 'ambulance', 'SC-03': 'accessible', 'SC-04': 'campaign', 'SC-05': 'map', 'SC-06': 'monitor_heart' };
 const vacio = v => !String(v == null ? '' : v).trim() || /^s\/d/i.test(String(v).trim());
-let D = S.store.get('subcom.datos', null), abierta = '', sinRed = false, fecha = S.store.get('subcom.fecha', '');
+let D = S.store.get('subcom.datos', null), abierta = /^#SC-\d+$/.test(location.hash) ? location.hash.slice(1) : '' /* 30/11/2026 · subcomisiones.html#SC-06 abre esa subcomisión */, sinRed = false, fecha = S.store.get('subcom.fecha', '');
 // Color claro para fondos: el color 2 de la subcomisión con transparencia.
 const claro = c => /^#[0-9a-f]{6}$/i.test(c) ? c + '1F' : '#EEF6E4';
 async function cargar() {
@@ -152,6 +152,7 @@ function pintar() {
     try { const r = await S.api('subcom_comentar', { sc: f.dataset.com, texto: t }); if (!r || !r.ok) throw r; S.store.del('subcom.datos'); await cargar(); }
     catch (e) { alert((e && (e.error || e.message)) || 'No se pudo guardar el comentario.'); b.disabled = false; }
   });
+  if (abierta && !window.__scIr) { window.__scIr = 1; const n = app.querySelector(`[data-sc="${abierta}"]`); if (n) setTimeout(() => n.scrollIntoView({ block: 'start' }), 50); }
   // Una sola abierta por vez (regla de la app: al abrir una se cierra la otra).
   app.querySelectorAll('.sc-cab').forEach(b => b.onclick = () => { const id = b.closest('.sc').dataset.sc; abierta = abierta === id ? '' : id; pintar(); if (abierta) { const n = app.querySelector(`[data-sc="${abierta}"]`); if (n) n.scrollIntoView({ block: 'nearest' }); } });
 }
