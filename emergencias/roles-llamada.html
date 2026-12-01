@@ -50,6 +50,8 @@ select,input,textarea{font:500 14px 'Plus Jakarta Sans',sans-serif;border:1.5px 
 .decir{background:var(--fondo);border-left:4px solid var(--medio);border-radius:0 10px 10px 0;padding:6px 10px;margin-top:6px;font-size:13.5px}
 .mini{font-size:12px;color:var(--tenue);margin-top:4px}
 .prot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.prot .ms{font-size:16px;color:var(--medio)}.prot a{color:var(--fuerte);font-weight:700}
+.protrel{margin-top:14px;padding:10px 12px;border:1px solid var(--borde);border-radius:12px;background:#FFF}.protrel h3{margin:0 0 6px;font-size:14px;color:var(--fuerte);display:flex;align-items:center;gap:6px}.protrel h3 .ms{font-size:18px;color:var(--medio)}
+.protrel .pr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #F1E3EA}.protrel .pr:first-of-type{border-top:0}.protrel .pr a{color:var(--fuerte);font-weight:700;flex:1;min-width:180px}.protrel .btn{padding:4px 8px}
 .protf{border:1px solid var(--borde);border-radius:12px;padding:8px 12px;margin:8px 0}.protf legend{font-weight:700;font-size:13px;color:var(--fuerte)}.protf .btn{padding:4px 8px}
 .sd{color:var(--coral);font-style:italic}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--borde);background:#fff;color:var(--fuerte);border-radius:10px;padding:6px 10px;font:600 12.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
@@ -135,9 +137,9 @@ function pintar() {
     <p><b>Cómo se usa.</b> Elegí el establecimiento, la contingencia y el turno. El paso 0 (naranja) es el primer aviso. Los datos que faltan se ven en naranja como «s/d (revisar)». El punto de cada contingencia es verde si está completa en los dos turnos, naranja si tiene datos que faltan y gris si no está cargada.</p>
     <p><b>Modelo común y lo propio.</b> Hay un modelo por tipo de establecimiento (hospital con seguridad privada, hospital sin seguridad privada y CAPS). Si un establecimiento no tiene pasos propios para una contingencia, se muestra el modelo de su tipo. Cuando se cargan pasos propios, reemplazan al modelo solo para ese establecimiento, esa contingencia y ese turno.</p>
     <p><b>Turnos.</b> Días hábiles de 7 a 19 h, y noche, fines de semana y feriados. Un paso marcado «Los dos turnos» vale para ambos.</p>
-    <p><b>Cartel.</b> El botón de imprimir arma el cartel para pegar junto al teléfono: sin botones, sin etiquetas ni citas. La planilla (CSV) se abre en Google Sheets o Excel.</p>
+    <p><b>Cartel.</b> El botón de imprimir arma el cartel para pegar junto al teléfono: sin botones ni protocolos. La planilla (CSV) se abre en Google Sheets o Excel.</p>
     ${D.puede ? `<p><b>Administración (carga).</b> «Agregar paso», el lápiz para corregir y el tacho para quitar. «Copiar el modelo» crea los pasos propios del establecimiento a partir del modelo de su tipo, para completarlos. En la carga podés elegir un contacto de la ficha del establecimiento para no escribir el número dos veces. Todo cambio queda en el REGISTRO de la app. Los datos se guardan en la hoja ROLES DE LLAMADA del libro de la app.</p>` : '<p>Con tu usuario podés ver e imprimir; la carga la hace Higiene y Seguridad Laboral.</p>'}
-    <p><b>Protocolos preexistentes.</b> Si ya hay un protocolo escrito para un paso (por ejemplo, el rol de llamada ante principio de incendio del HMH), aparece debajo de «Qué decir» y se abre en Drive. Al corregir un paso se puede subir un PDF o un Word, pegar el enlace de un Doc o PDF que ya está en Drive o elegir uno ya cargado en otro paso (hasta 5 por paso). No salen en el cartel.</p>
+    <p><b>Protocolos relacionados.</b> Al final de cada rol se listan los protocolos escritos que ya existen (por ejemplo, el rol de llamada ante principio de incendio del HMH), con la indicación de si valen para <b>todo el procedimiento</b> o para <b>qué pasos</b>. Se abren en Drive. Para vincular uno, se abre «Corregir» en el paso y se sube un PDF o un Word, se pega el enlace de un Doc o PDF de Drive o se elige uno ya cargado (hasta 5 por paso); «Vale para todo» lo suma a todos los pasos. No salen en el cartel.</p>
     <p><b>Fundamento.</b> LEY: Dto. 351/79, cap. 18 (protección contra incendios; artículo exacto s/d, revisar). MEJORA / buena práctica: OPS 2023, plan hospitalario de respuesta (activación y comunicación); Vítolo 2026.</p>
   </details>
   <div class="filtros no-imp">
@@ -152,11 +154,10 @@ function pintar() {
       <div class="linea"><b>${val(p.llama)}</b> llama a <b>${val(p.aquien)}</b> · ${telHtml(p.numero)}${p.agendaNombre ? ` <span class="chip c-mod no-imp" title="${E(p.agendaNombre)}">de la agenda</span>` : ''}</div>
       <div class="mini">Si no atiende: ${val(p.alterno)}${p.turno === D.ambos ? '' : ` · <span class="no-imp">solo ${E(p.turno)}</span>`}</div>
       <div class="decir">Qué decir: ${val(p.decir)}</div>
-      ${(p.prot || []).length ? `<div class="mini prot no-imp"><span class="ms">description</span>Protocolo: ${p.prot.map(x => `<a href="${E(x.url)}" target="_blank" rel="noopener">${E(x.nombre)}</a>`).join(' · ')}</div>` : ''}
       ${p.obs ? `<div class="mini">${E(p.obs)}</div>` : ''}
-      <div class="mini no-imp"><span class="chip ${/LEY/.test(p.etiqueta) ? 'c-ley' : 'c-mej'}">${E(p.etiqueta || SD)}</span> <span class="cita">${E(p.cita || '')}</span></div>
       ${D.puede && R.origen !== 'modelo' || (D.puede && esModelo(est)) ? `<div class="ed"><button class="btn" type="button" data-ed="${E(p.id)}"><span class="ms">edit</span>Corregir</button><button class="btn" type="button" data-del="${E(p.id)}"><span class="ms">delete</span>Quitar</button></div>` : ''}
     </div></div>`).join('') : `<p class="sub">Todavía no hay pasos cargados para esta contingencia${esModelo(est) ? ' en este modelo' : ' ni en el modelo de su tipo'}.</p>`}
+    ${protRel(R)}
     <div class="acc">
       ${D.puede && (R.origen !== 'modelo' || esModelo(est)) ? '<button class="btn pri" type="button" id="bNuevo"><span class="ms">add</span>Agregar paso</button>' : ''}
       ${D.puede && R.origen === 'modelo' && !esModelo(est) ? '<button class="btn pri" type="button" id="bCopiar"><span class="ms">content_copy</span>Copiar el modelo a este establecimiento</button>' : ''}
@@ -173,7 +174,31 @@ function pintar() {
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => quitar(b.dataset.del));
   const bn = document.getElementById('bNuevo'); if (bn) bn.onclick = () => editar(null);
   const bc = document.getElementById('bCopiar'); if (bc) bc.onclick = () => copiarModelo(R.pasos);
+  app.querySelectorAll('[data-ptodo]').forEach(b => b.onclick = () => protTodo(R, +b.dataset.ptodo));
   const bv = document.getElementById('bCsv'); if (bv) bv.onclick = () => csv(R.pasos);
+}
+// 01/12/2026 · Belén: sin etiquetas ni citas por paso; los protocolos van juntos al final, «Protocolos relacionados»,
+// diciendo si valen para todo el procedimiento o para qué pasos. Se arma con los protocolos cargados en cada paso.
+function protAgrupar(pasos) {
+  const m = {}; pasos.forEach(p => (p.prot || []).forEach(x => { if (!x || !x.url) return; (m[x.url] = m[x.url] || { nombre: x.nombre, url: x.url, pasos: [] }).pasos.push(p); }));
+  return Object.values(m).map(g => Object.assign(g, { todo: g.pasos.length === pasos.length }));
+}
+function protRel(R) {
+  const G = protAgrupar(R.pasos); if (!G.length) return '';
+  const ed = D.puede && (R.origen !== 'modelo' || esModelo(est));
+  const nums = g => [...new Set(g.pasos.map(p => p.paso))].sort((a, b) => (+a || 0) - (+b || 0));
+  return `<div class="protrel no-imp"><h3><span class="ms">description</span>Protocolos relacionados</h3>${G.map((g, i) => `<div class="pr">
+    <a href="${E(g.url)}" target="_blank" rel="noopener">${E(g.nombre)}</a>
+    <span class="chip ${g.todo ? 'c-prop' : 'c-mod'}">${g.todo ? 'Todo el procedimiento' : (nums(g).length === 1 ? 'Paso ' : 'Pasos ') + nums(g).join(', ')}</span>
+    ${ed && !g.todo ? `<button class="btn" type="button" data-ptodo="${i}" title="Lo agrega a todos los pasos de esta contingencia y este turno"><span class="ms">done_all</span>Vale para todo</button>` : ''}</div>`).join('')}
+    ${ed ? '<p class="mini">Para vincular un protocolo a uno o más pasos, abrí «Corregir» en el paso. «Vale para todo» lo suma a todos los pasos.</p>' : ''}</div>`;
+}
+async function protTodo(R, i) {
+  const g = protAgrupar(R.pasos)[i]; if (!g) return; msg('Aplicando «' + g.nombre + '» a todos los pasos…');
+  try { for (const p of R.pasos) { if ((p.prot || []).some(x => x.url === g.url)) continue; if ((p.prot || []).length >= 5) throw { error: 'el paso ' + p.paso + ' ya tiene 5 protocolos' };
+      await guardar(Object.assign({}, p, p.alternoDeAgenda ? { alterno: '' } : {}, { prot: (p.prot || []).concat([{ nombre: g.nombre, url: g.url }]) })); }
+    await cargar(); msg('Listo ✓: vale para todo el procedimiento.'); }
+  catch (e) { msg('No se pudo aplicar: ' + ((e && (e.error || e.message)) || 'sin conexión'), true); await cargar(); }
 }
 // Protocolos ya cargados en cualquier paso (para reutilizarlos sin subirlos de nuevo).
 const protTodos = () => { const vis = {}; (D.filas || []).forEach(f => (f.prot || []).forEach(x => { if (x && x.url && !vis[x.url]) vis[x.url] = { nombre: x.nombre, url: x.url }; })); return Object.values(vis).sort((a, b) => a.nombre.localeCompare(b.nombre)); };
@@ -195,10 +220,9 @@ function editar(p) {
     <label>Si no atiende<input name="alterno" value="${v('alterno')}"></label>
     <label>Qué decir<textarea name="decir" rows="3">${v('decir')}</textarea></label>
     <label>Observaciones<textarea name="obs" rows="2">${E(c.obs || '')}</textarea></label>
-    <div class="dos"><label>Etiqueta<select name="etiqueta">${['LEY', 'LEY + MEJORA', 'MEJORA'].map(t => `<option ${t === c.etiqueta ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-    <label>Estado<select name="estado">${['Propuesto', 'Aprobado'].map(t => `<option ${t === c.estado ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
-    <label>Cita (norma o referencia)<input name="cita" value="${v('cita')}"></label>
-    <fieldset class="protf"><legend>Protocolo preexistente (si lo hay)</legend><div id="protL"></div>
+    <label>Estado<select name="estado">${['Propuesto', 'Aprobado'].map(t => `<option ${t === c.estado ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <input type="hidden" name="etiqueta" value="${E(c.etiqueta || '')}"><input type="hidden" name="cita" value="${E(c.cita || '')}">
+    <fieldset class="protf"><legend>Protocolo relacionado con este paso (si lo hay)</legend><div id="protL"></div>
       <label>Subir PDF o Word<input type="file" id="protF" accept="application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
       <div class="dos"><label>O pegar el enlace de Drive (Doc o PDF)<input id="protU" placeholder="https://docs.google.com/… o https://drive.google.com/…"></label>
       <label>Nombre del protocolo<input id="protN" placeholder="Rol de llamada ante principio de incendio"></label></div>
@@ -257,8 +281,8 @@ async function copiarModelo(pasos) {
 }
 function csv(pasos) {
   const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
-  const cab = ['Establecimiento', 'Contingencia', 'Turno', 'Paso', 'Quién llama', 'A quién llama', 'Número o interno', 'Si no atiende', 'Qué decir', 'Etiqueta', 'Cita', 'Estado', 'Observaciones'];
-  const filas = pasos.map(p => [est, cont, p.turno, p.paso, p.llama, p.aquien, p.numero, p.alterno, p.decir, p.etiqueta, p.cita, p.estado, p.obs]);
+  const cab = ['Establecimiento', 'Contingencia', 'Turno', 'Paso', 'Quién llama', 'A quién llama', 'Número o interno', 'Si no atiende', 'Qué decir', 'Protocolos relacionados', 'Estado', 'Observaciones'];
+  const filas = pasos.map(p => [est, cont, p.turno, p.paso, p.llama, p.aquien, p.numero, p.alterno, p.decir, (p.prot || []).map(x => x.nombre).join(' · '), p.estado, p.obs]);
   const blob = new Blob(['﻿' + [cab].concat(filas).map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ('Rol de llamada · ' + est + ' · ' + cont + '.csv').replace(/[\\/:*?"<>|]/g, '-'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
