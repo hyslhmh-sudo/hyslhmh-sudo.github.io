@@ -929,7 +929,7 @@ function pintar() {
   const visible = k => { const m = MV.find(x => x.k === k); return m && g(m.grupo).indexOf(m) >= 0 ? m : null; };
   // 01/12/2026 08:19 (Belén: «que se vean las tarjetas (todas) pero que solo puedan entrar quienes tienen accesos»): las tarjetas que la persona
   // no tiene habilitadas se muestran con candado y no abren. Excepción (08:23): Anexos por hospital sigue oculta para los demás (no se ve).
-  const OCULTAS = ['anexos'];
+  const OCULTAS = ['anexos', 'evac']; // 01/12/2026 08:51 · Belén: Gestión de contingencias (Planes del hospital · HySL) «esto no lo tiene que ver nadie»
   const conCandado = k => { if (!u || admin || OCULTAS.indexOf(k) >= 0) return null; const m = MV.find(x => x.k === k); return m ? Object.assign({}, m, { _sin: true }) : null; };
   const sec = s => { const L = s[4].map(k => visible(k) || conCandado(k)).filter(Boolean); return L.length ? `<div class="grupo-tit"${s[2] ? ` style="color:${s[2]}!important"` : ''}><span class="ms"${s[3] ? ` style="color:${s[3]}!important"` : ''}>${s[0]}</span>${E(s[1])}</div><div class="fila dos">${L.map(grande).join('')}</div>` : ''; };
     // 23/11/2026 · «Evolución del evento» va arriba de todo (tarjeta que abre elnino.html).
