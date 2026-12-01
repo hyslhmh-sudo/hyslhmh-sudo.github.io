@@ -79,6 +79,14 @@ dialog#dlgMedio::backdrop{background:rgba(23,43,77,.45)}
 #fMedio .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;position:sticky;bottom:-16px;background:#fff;padding:10px 0}
 .btn.pri{background:var(--fuerte);border-color:var(--fuerte);color:#fff}.btn.pri:hover{background:var(--medio)}
 #mMsg{margin-top:10px}
+/* 01/12/2026 · Rutas de traslado de emergencia (PRO-TRA) */
+.rut{cursor:pointer;display:flex;gap:10px;align-items:flex-start}.rut:hover{border-color:var(--medio)}
+.rut .cod{flex:none;font-weight:800;font-size:12px;color:#fff;background:var(--fuerte);border-radius:8px;padding:3px 7px;white-space:nowrap}
+.rut .t{flex:1;min-width:0}.rut b{display:block;font-size:14px}.rut .m{font-size:12px;color:var(--tenue)}
+.e-ap{background:#E3F4EC;color:var(--ok)}.e-pp{background:#FFF1DB;color:var(--ambar)}
+#mapaRuta{height:340px;border-radius:14px;border:1px solid var(--borde);margin:10px 0;background:#EEF2F8}
+.fichaR dl{grid-template-columns:minmax(150px,auto) 1fr;font-size:13.5px}.fichaR dt{font-weight:700}
+.nota{font-size:12px;color:var(--suave);background:var(--fondo);border-radius:10px;padding:6px 10px;margin:6px 0}
 footer{text-align:center;padding:10px 16px 28px}footer img{width:66.67%;min-width:min(300px,92%);max-width:900px;object-fit:contain;height:auto}
 @media print{.barra .icono,.ayuda,.tabs,.filtros,.escs,.btn{display:none}.barra{position:static;background:#fff;color:#000;border-bottom:2px solid #000}body{background:#fff}.card{break-inside:avoid}}
 </style>
@@ -86,10 +94,11 @@ footer{text-align:center;padding:10px 16px 28px}footer img{width:66.67%;min-widt
 <body>
 <header class="barra">
   <a class="icono" href="index.html" aria-label="Inicio"><span class="ms">home</span></a>
-  <h1>Transportes y distancias<small>Ambulancias, transportes especiales y distancias</small></h1>
+  <h1>Transportes y distancias<small>Ambulancias, transportes especiales, distancias y rutas de traslado</small></h1>
   <button class="icono" type="button" onclick="window.print()" aria-label="Imprimir"><span class="ms">print</span></button>
 </header>
 <main id="app"><p class="pie">Cargando…</p></main>
+<dialog id="dlgRuta" style="border:0;border-radius:18px;padding:0;width:min(640px,96vw);max-height:92vh"><form id="fRuta" method="dialog" style="padding:16px 18px;overflow:auto;max-height:92vh"></form></dialog>
 <dialog id="dlgMedio"><form id="fMedio" method="dialog"></form></dialog>
 <footer><img src="logo-hysl.png" alt="Hospitales más seguros para las personas"></footer>
 <script src="config.js"></script>
@@ -100,7 +109,7 @@ footer{text-align:center;padding:10px 16px 28px}footer img{width:66.67%;min-widt
 const S = window.STARH, E = S.esc, app = document.getElementById('app');
 const SD = 's/d (revisar)';
 const TABS = [['amb', 'local_hospital', 'Ambulancias y móviles de los hospitales'], ['med', 'airport_shuttle', 'Medios de traslado'],
-  ['esp', 'flood', 'Transportes especiales'], ['dis', 'route', 'Distancias']];
+  ['esp', 'flood', 'Transportes especiales'], ['dis', 'route', 'Distancias'], ['rut', 'alt_route', 'Rutas de traslado de emergencia']];
 const ESCENARIOS = ['inundación o anegamiento', 'barro o ripio', 'nieve o hielo', 'zona sin acceso por ruta (aéreo)', 'traslado bariátrico',
   'neonatal (incubadora)', 'aislamiento infeccioso', 'salud mental'];
 let D = null, tab = S.store.get('transp.tab') || 'amb', esc = '', orig = S.store.get('transp.orig') || 'L-002', dest = S.store.get('transp.dest') || '', filtro = '';
@@ -352,21 +361,112 @@ function vDis() {
 `;
 }
 
+// 01/12/2026 · Belén: rutas de traslado de emergencia con mapas (las indican Defensa Civil y Seguridad): todas las localidades → HMH,
+// HMH → instituciones de salud de Trelew, HMH → HSST y HMH → Hospital de Puerto Madryn («luego agregamos otros»). Hoja BASE › RUTAS DE TRASLADO.
+// El mapa dibuja un trazado ORIENTATIVO (OSRM / OpenStreetMap, sin tránsito); la ruta de emergencia es la que indican Defensa Civil y Seguridad.
+let rutSel = '', rutGrupo = S.store.get('transp.rutGrupo') || '', mapaR = null;
+const RUT_CAMPOS = [['ruta', 'Ruta principal'], ['alternativa', 'Ruta alternativa (si la principal está cortada o anegada)'], ['criticos', 'Puntos críticos (anegables, cortes, cruces)'],
+  ['indica', 'Quién indica o habilita la ruta'], ['escolta', 'Escolta (Policía / Seguridad)'], ['encuentro', 'Punto de encuentro'], ['medio', 'Medio de traslado'],
+  ['confirma', 'Cómo se confirma que la ruta está habilitada']];
+function coordDe(id) {
+  const x = D.base.lugares.find(l => l.id === id) || D.base.recursos.find(l => l.id === id) || (D.base.localidades || []).find(l => l.id === id);
+  if (!x) return null; const a = parseFloat(String(x.lat).replace(',', '.')), b = parseFloat(String(x.lng).replace(',', '.'));
+  return isFinite(a) && isFinite(b) ? [a, b] : null;
+}
+function distDe(a, b) { const d = D.base.distancias.find(x => (x[0] === a && x[1] === b) || (x[0] === b && x[1] === a)); return d ? { km: d[2], min: d[3] } : null; }
+const rutCompletos = r => RUT_CAMPOS.filter(c => !vacio(r[c[0]])).length;
+function vRut() {
+  const R = D.base.rutas || [];
+  if (!R.length) return '<div class="aviso">Todavía no hay rutas cargadas en la base maestra (hoja RUTAS DE TRASLADO).</div>';
+  if (rutSel) return vRutFicha(R.find(r => r.id === rutSel));
+  const grupos = [...new Set(R.map(r => r.grupo))];
+  const L = R.filter(r => !rutGrupo || r.grupo === rutGrupo).filter(r => !filtro || (r.id + ' ' + r.origen_nombre + ' ' + r.destino_nombre).toLowerCase().indexOf(filtro.toLowerCase()) >= 0);
+  let g0 = '';
+  return `<div class="nota"><b>Para qué sirve:</b> por dónde trasladar en una emergencia, qué ruta usar si la principal está cortada o anegada, quién la habilita y quién escolta. Lo indican Defensa Civil y Seguridad. La distancia y el tiempo son en condiciones normales (OSRM, sin tránsito).</div>
+  <div class="filtros"><label>Grupo <select id="fRGrupo"><option value="">Todos (${R.length})</option>${grupos.map(g => `<option ${g === rutGrupo ? 'selected' : ''}>${E(g)}</option>`).join('')}</select></label>
+  <input type="search" id="fBus" placeholder="Buscar código, origen o destino" value="${E(filtro)}"></div>
+  ${L.map(r => { const d = distDe(r.origen, r.destino), n = rutCompletos(r), enc = r.grupo !== g0 ? `<h3 style="margin:14px 2px 6px;font-size:13px;color:var(--fuerte);text-transform:uppercase;letter-spacing:.04em">${E(g0 = r.grupo)}</h3>` : '';
+    return enc + `<div class="card rut" data-rut="${E(r.id)}" role="button" tabindex="0"><span class="cod">${E(r.id)}</span><span class="t"><b>${E(r.origen_nombre)} → ${E(r.destino_nombre)}</b>
+    <span class="m">${d ? E(d.km) + ' km · ' + E(d.min) + ' min (normal)' : 'Distancia s/d'} · ${n} de ${RUT_CAMPOS.length} datos cargados</span></span>
+    <span class="chip ${/aprobado/i.test(r.estado) ? 'e-ap' : 'e-pp'}">${E(r.estado || 'Propuesto')}</span></div>`; }).join('') || '<div class="aviso">No hay rutas con ese filtro.</div>'}`;
+}
+function vRutFicha(r) {
+  if (!r) { rutSel = ''; return vRut(); }
+  const d = distDe(r.origen, r.destino);
+  setTimeout(() => dibujarRuta(r), 0);
+  return `<button class="btn" type="button" id="rVolver"><span class="ms">arrow_back</span>Todas las rutas</button>
+  <div class="card fichaR" style="margin-top:10px"><h3><span class="chip" style="background:var(--fuerte);color:#fff">${E(r.id)}</span> ${E(r.origen_nombre)} → ${E(r.destino_nombre)}</h3>
+  <div class="sub">${E(r.grupo)} · <span class="chip ${/aprobado/i.test(r.estado) ? 'e-ap' : 'e-pp'}">${E(r.estado || 'Propuesto')}</span> · ${d ? E(d.km) + ' km · ' + E(d.min) + ' min en condiciones normales (OSRM, sin tránsito)' : 'Distancia s/d'}</div>
+  <div id="mapaRuta"></div>
+  <div class="nota" id="mapaNota">Trazado orientativo (OpenStreetMap / OSRM, ruta más corta en auto, sin tránsito). <b>La ruta de emergencia es la que indican Defensa Civil y Seguridad</b> (abajo).</div>
+  <dl>${RUT_CAMPOS.map(c => `<dt>${E(c[1])}</dt><dd>${val(r[c[0]])}</dd>`).join('')}
+  <dt>Mapa del recorrido (Defensa Civil / Seguridad)</dt><dd>${/^https:\/\//i.test(r.mapa || '') ? `<a href="${E(r.mapa)}" target="_blank" rel="noopener">Abrir el mapa</a>` : val(r.mapa)}</dd>
+  ${vacio(r.obs) ? '' : `<dt>Observaciones</dt><dd>${E(r.obs)}</dd>`}<dt>Fuente</dt><dd>${val(r.fuente)}</dd><dt>Actualizado</dt><dd>${E(r.actualizado || '')}${r.por ? ' · ' + E(r.por) : ''}</dd></dl>
+  <div class="acc" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${D.carga && D.carga.admin ? '<button class="btn pri" type="button" id="rEditar"><span class="ms">edit</span>Corregir esta ruta</button>' : ''}
+  <a class="btn" href="https://chubut.gob.ar/destacado/1291" target="_blank" rel="noopener"><span class="ms">traffic</span>Estado de rutas · Defensa Civil</a></div></div>`;
+}
+function leaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  return new Promise((ok, mal) => { const LEAF = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = LEAF + 'leaflet.min.css'; document.head.appendChild(l);
+    const sc = document.createElement('script'); sc.src = LEAF + 'leaflet.min.js'; sc.onload = () => ok(window.L); sc.onerror = mal; document.head.appendChild(sc); });
+}
+async function dibujarRuta(r) {
+  const el = document.getElementById('mapaRuta'); if (!el) return;
+  const a = coordDe(r.origen), b = coordDe(r.destino), nota = document.getElementById('mapaNota');
+  if (!a || !b) { el.innerHTML = '<p class="pie" style="padding:12px">Sin coordenadas de origen o destino: no se puede dibujar el mapa.</p>'; return; }
+  try {
+    const L = await leaflet(); if (mapaR) { try { mapaR.remove(); } catch (e) {} }
+    mapaR = L.map(el); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(mapaR);
+    L.marker(a).addTo(mapaR).bindPopup('Origen: ' + E(r.origen_nombre)); L.marker(b).addTo(mapaR).bindPopup('Destino: ' + E(r.destino_nombre));
+    mapaR.fitBounds([a, b], { padding: [30, 30] });
+    const u = `https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
+    const j = await fetch(u).then(x => x.json());
+    if (j && j.routes && j.routes[0]) { const ln = L.geoJSON(j.routes[0].geometry, { style: { color: '#2A7BD6', weight: 5, opacity: .85 } }).addTo(mapaR); mapaR.fitBounds(ln.getBounds(), { padding: [30, 30] }); }
+    else if (nota) nota.insertAdjacentHTML('beforeend', ' No se pudo calcular el trazado en este momento.');
+  } catch (e) { el.innerHTML = '<p class="pie" style="padding:12px">No se pudo cargar el mapa (sin conexión).</p>'; }
+}
+function editarRuta(r) {
+  const f = document.getElementById('fRuta'), dlg = document.getElementById('dlgRuta');
+  const v = k => E(vacio(r[k]) ? '' : r[k]);
+  f.innerHTML = `<h2 style="margin:0 0 4px;font-size:17px;color:var(--fuerte)">${E(r.id)} · Corregir ruta</h2><div class="sub" style="font-size:12px;color:var(--tenue)">${E(r.origen_nombre)} → ${E(r.destino_nombre)}</div>
+    ${RUT_CAMPOS.map(c => `<label style="display:block;font-size:12.5px;font-weight:700;color:var(--suave);margin-top:10px">${E(c[1])}<textarea name="${c[0]}" rows="${/ruta|alternativa|criticos/.test(c[0]) ? 3 : 2}" style="display:block;width:100%;margin-top:3px;font:500 14px 'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--borde);border-radius:10px;padding:8px 10px">${v(c[0])}</textarea></label>`).join('')}
+    <label style="display:block;font-size:12.5px;font-weight:700;color:var(--suave);margin-top:10px">Mapa del recorrido (enlace a Drive, Google My Maps u otro)<input type="text" name="mapa" value="${v('mapa')}" placeholder="https://…" style="display:block;width:100%;margin-top:3px;font:500 14px 'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--borde);border-radius:10px;padding:8px 10px"></label>
+    <label style="display:block;font-size:12.5px;font-weight:700;color:var(--suave);margin-top:10px">Estado<select name="estado" style="display:block;width:100%;margin-top:3px;font:500 14px 'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--borde);border-radius:10px;padding:8px 10px"><option ${/aprobado/i.test(r.estado) ? '' : 'selected'}>Propuesto</option><option ${/aprobado/i.test(r.estado) ? 'selected' : ''}>Aprobado</option></select></label>
+    <label style="display:block;font-size:12.5px;font-weight:700;color:var(--suave);margin-top:10px">Observaciones<textarea name="obs" rows="2" style="display:block;width:100%;margin-top:3px;font:500 14px 'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--borde);border-radius:10px;padding:8px 10px">${E(r.obs || '')}</textarea></label>
+    <label style="display:block;font-size:12.5px;font-weight:700;color:var(--suave);margin-top:10px">Fuente (quién lo indicó y cuándo)<input type="text" name="fuente" value="${v('fuente')}" style="display:block;width:100%;margin-top:3px;font:500 14px 'Plus Jakarta Sans',sans-serif;border:1.5px solid var(--borde);border-radius:10px;padding:8px 10px"></label>
+    <p class="pie">Lo que quede vacío se guarda como «s/d (revisar)». También se corrige en la base maestra, hoja RUTAS DE TRASLADO.</p><div class="pie" id="rMsg"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="rCan">Cancelar</button><button class="btn pri" type="submit">Guardar</button></div>`;
+  document.getElementById('rCan').onclick = () => dlg.close();
+  f.onsubmit = async ev => {
+    ev.preventDefault(); const b = f.querySelector('[type=submit]'), m = document.getElementById('rMsg'); b.disabled = true; m.textContent = 'Guardando…';
+    const d = { id: r.id }; RUT_CAMPOS.map(c => c[0]).concat(['mapa', 'estado', 'obs', 'fuente']).forEach(k => d[k] = f.elements[k].value);
+    try { const x = await S.api('transportes_ruta_guardar', { ruta: d }, 60000); if (!x || !x.ok) throw x; dlg.close();
+      const n = await S.api('transportes_leer', {}); if (n && n.ok) { S.store.set('transp.cache', n); D = n; } pintar(); }
+    catch (e) { m.textContent = 'No se pudo guardar: ' + ((e && (e.error || e.message)) || 'sin conexión'); b.disabled = false; }
+  };
+  dlg.showModal();
+}
+
 function pintar() {
   if (!D) return;
-  const cuerpo = tab === 'med' ? vMed() : tab === 'esp' ? vEsp() : tab === 'dis' ? vDis() : vAmb();
+  const cuerpo = tab === 'med' ? vMed() : tab === 'esp' ? vEsp() : tab === 'dis' ? vDis() : tab === 'rut' ? vRut() : vAmb();
   app.innerHTML = `<div class="aviso"><b>Distancias y tiempos en condiciones normales.</b> En una emergencia (inundación, barro, nieve, cortes), antes de trasladar verificá el estado de las rutas: <a href="https://chubut.gob.ar/destacado/1291" target="_blank" rel="noopener">Rutas · Defensa Civil Chubut</a>.${D.error ? '<br><b>' + E(D.error) + '</b>' : ''}</div>
   <details class="ayuda"><summary><span class="ms">help</span> Ayuda</summary>
   <p><b>Ambulancias y móviles de los hospitales:</b> cada hospital carga, en su ficha o acá con «Corregir ambulancias y vehículos», sus ambulancias (patente, marca y modelo, año, estado, si está en uso, equipamiento, pacientes en camilla, personas sentadas, si es apta para barro, ripio o anegamiento y observaciones) y sus vehículos de apoyo (patente, marca y modelo, año, función, estado, si está en uso, si se puede usar en una emergencia, si está disponible las 24 h, personas sentadas, si puede llevar camilla y observaciones). El estado es el mismo para todos: Muy bueno, Bueno, Regular, Malo o Fuera de servicio. El HMH y el HZT comparten el servicio (mismo equipo directivo): van en una sola tarjeta y se guardan en la ficha del HZT. Es el mismo dato de la ficha: no hace falta cargarlo dos veces. Lo corrige el referente de cada establecimiento y Administración.</p>
   <p><b>Medios de traslado:</b> medios que no son de los hospitales públicos (con marca y modelo, patente, año y estado si se conocen): ambulancias privadas y vehículos de bomberos, fuerzas, Defensa Civil u otros. Los cargan Administración y los referentes con «Agregar medio» (en esa pestaña); cada referente corrige los que cargó él y Administración corrige todos. Se guardan en la base maestra (hoja MEDIOS DE TRASLADO), que sirve de respaldo. El contacto sale de la hoja CONTACTOS y del teléfono del organismo.</p>
   <p><b>Transportes especiales:</b> es la misma lista, filtrada por escenario (inundación, barro, nieve, sin acceso por ruta, bariátrico, neonatal, aislamiento, salud mental).</p>
   <p><b>Distancias:</b> elegí el lugar de salida («Desde»). Con «Hasta» en «Todos» se ordenan todos los destinos del más cercano al más lejano; si elegís un destino, ves solo ese par, y «Invertir» cambia el sentido. Los lugares están ordenados por grupo: localidades (punto central de cada una), instituciones de salud públicas, instituciones de salud privadas, albergues, geriátricos, dispositivos intermedios de Salud Mental Comunitaria, otra población a cargo (alcaidía, comisarías, centros de detención, casas infantiles, casas de madres) y recursos de apoyo. Las instituciones receptoras, los albergues y la población a cargo salen del COE · Derivaciones y albergues: se cargan una sola vez, ahí. Con «Ordenar» elegís ver la tabla por grupo o toda junta del más cercano al más lejano. Un lugar sin coordenadas figura con «s/d». Son estimados en auto.</p>
+  <p><b>Rutas de traslado de emergencia (PRO-TRA):</b> por dónde trasladar desde cada localidad al HMH y desde el HMH a las instituciones de salud de Trelew, al HSST y al Hospital de Puerto Madryn. Cada ficha tiene ruta principal y alternativa, puntos críticos, quién habilita la ruta, escolta, punto de encuentro, medio y cómo se confirma que la ruta está habilitada; lo indican Defensa Civil y Seguridad y lo carga Administración. El mapa muestra un trazado orientativo (OpenStreetMap / OSRM), no la ruta de emergencia. MEJORA / buena práctica: OPS 2023, plan hospitalario de respuesta (coordinación de derivaciones y traslados); la Ley 19.587 y el Dto. 351/79 no regulan los traslados externos.</p>
   <p>Consultado el ${E(D.consultado || '')}.</p></details>
   <div class="tabs" role="tablist">${TABS.map(t => `<button class="tab" role="tab" type="button" data-tab="${t[0]}" aria-selected="${t[0] === tab}"><span class="ms">${t[1]}</span>${E(t[2])}</button>`).join('')}</div>
   <section>${cuerpo}</section>`;
 }
 app.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; filtro = ''; S.store.set('transp.tab', tab); pintar(); return; }
+  const t = ev.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; filtro = ''; rutSel = ''; S.store.set('transp.tab', tab); pintar(); return; }
+  const ru = ev.target.closest('[data-rut]'); if (ru) { rutSel = ru.dataset.rut; pintar(); window.scrollTo(0, 0); return; }
+  if (ev.target.closest('#rVolver')) { rutSel = ''; pintar(); return; }
+  if (ev.target.closest('#rEditar')) { editarRuta((D.base.rutas || []).find(r => r.id === rutSel)); return; }
   const e = ev.target.closest('[data-esc]'); if (e) { esc = esc === e.dataset.esc ? '' : e.dataset.esc; pintar(); return; }
   const bh = ev.target.closest('[data-hasta]'); if (bh) { dest = bh.dataset.hasta; S.store.set('transp.dest', dest); pintar(); return; }
   if (ev.target.closest('#fInv') && dest) { const t = orig; orig = dest; dest = t; S.store.set('transp.orig', orig); S.store.set('transp.dest', dest); pintar(); return; }
@@ -383,6 +483,7 @@ app.addEventListener('change', ev => {
   if (ev.target.id === 'fTipo') { filtro = ev.target.value; pintar(); }
   if (ev.target.id === 'fOrig') { orig = ev.target.value; S.store.set('transp.orig', orig); pintar(); }
   if (ev.target.id === 'fDest') { dest = ev.target.value; S.store.set('transp.dest', dest); pintar(); }
+  if (ev.target.id === 'fRGrupo') { rutGrupo = ev.target.value; S.store.set('transp.rutGrupo', rutGrupo); pintar(); }
   if (ev.target.id === 'fOrden') { ordenDis = ev.target.value; S.store.set('transp.ordenDis2', ordenDis); pintar(); }
 });
 app.addEventListener('input', ev => {
