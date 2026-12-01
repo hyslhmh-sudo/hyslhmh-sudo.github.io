@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>/* Sin sesión no se muestra nada: se vuelve al inicio para ingresar. */
+(function(){var ok=false;try{ok=!!localStorage.getItem('starh.token');}catch(e){}
+if(!ok){document.documentElement.style.display='none';location.replace('index.html');}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manual de usuario · Emergencias y desastres</title>
+<meta name="theme-color" content="#0D313F">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<style>
+/* 30/11/2026 · Manual de usuario por perfil (Belén: «agregar un botón de manual de usuario y descargar según perfil»; «publicar en app»).
+   La página arma el manual del perfil de quien ingresó (rol, espacios en que participa, interna o externa, permisos) y permite descargarlo
+   (archivo .html que se abre sin internet) o imprimirlo. Administración ve todos los manuales. El contenido está en este archivo (MANUALES):
+   cuando cambia algo de la app, se actualiza acá. Sin datos de personas: solo cómo se usa la app. */
+:root{--fuerte:#0D313F;--medio:#5894A7;--texto:#172B4D;--suave:#4B5B73;--tenue:#6B7A90;--fondo:#F5F7FB;--borde:#DDE3EC;--claro:#E6EFF3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--texto);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.55}
+.ms{font-family:'Material Symbols Outlined';font-size:20px;line-height:1;display:inline-block;vertical-align:middle;font-feature-settings:'liga'}
+.barra{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#0D313F 0%,#1689B8 100%);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+.barra h1{font-size:16px;margin:0;flex:1}.barra h1 small{display:block;font-size:11.5px;font-weight:500;opacity:.9}
+.icono{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;font-weight:600;font-size:13px;background:none;border:0;cursor:pointer;font-family:inherit}
+.icono:hover{background:rgba(255,255,255,.16)}
+main{max-width:900px;margin:0 auto;padding:16px 16px 40px}
+.elegir{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.elegir p{margin:0 0 8px;font-size:13.5px;color:var(--suave)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--borde);background:#fff;color:var(--fuerte);border-radius:999px;padding:6px 12px;font:600 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.chip.tuyo{border-color:var(--medio)}.chip.act{background:var(--fuerte);border-color:var(--fuerte);color:#fff}
+.chip small{font-weight:500;opacity:.8}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--fuerte);color:#fff;border-radius:10px;padding:9px 14px;font:700 13.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none}
+.btn.sec{background:#fff;color:var(--fuerte);border:1.5px solid var(--borde)}
+article{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:18px 22px}
+.portada{border-bottom:3px solid var(--medio);padding-bottom:10px;margin-bottom:6px}
+.portada .k{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--medio)}
+.portada h2{font-size:24px;margin:2px 0 4px;color:var(--fuerte)}
+.portada p{margin:0;color:var(--suave);font-size:13.5px}
+article h3{font-size:17px;color:var(--fuerte);margin:20px 0 6px;display:flex;align-items:center;gap:8px}
+article h3 .ms{color:var(--medio)}
+article p,article li{text-align:justify}
+article ul{padding-left:20px;margin:6px 0}article li{margin:3px 0}
+.indice{background:var(--claro);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px}
+.indice ol{margin:4px 0 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+th,td{border:1px solid #C9D6E3;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--fuerte);color:#fff;font-weight:700}
+td:first-child{background:#F3F7FA;font-weight:600}
+.nota{background:#FFF8E6;border-left:5px solid #E6B800;border-radius:10px;padding:8px 12px;font-size:13.5px;margin:8px 0}
+.meta{font-size:12px;color:var(--tenue);margin-top:18px}
+footer{text-align:center;padding:10px 16px 28px}footer img{width:66.67%;min-width:min(300px,92%);max-width:900px;object-fit:contain;height:auto}
+@media print{.barra,.elegir,.acc,.no-imp{display:none!important}body{background:#fff;font-size:10.5pt}main{padding:0;max-width:none}article{border:0;padding:0}article h3{break-after:avoid}table{break-inside:avoid}footer img{width:66.67%;max-height:22mm}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <a class="icono" href="index.html" aria-label="Inicio"><span class="ms">home</span></a>
+  <h1>Manual de usuario<small>App de emergencias y desastres · COEsp Trelew</small></h1>
+  <button class="icono" type="button" id="btnImp" aria-label="Imprimir"><span class="ms">print</span></button>
+</header>
+<main id="app"><p>Cargando…</p></main>
+<footer><img src="logo-hysl.png" alt="Hospitales más seguros para las personas"></footer>
+<script src="config.js"></script>
+<script src="starh.js"></script>
+<script>
+(function () {
+'use strict';
+const S = window.STARH, E = S.esc, app = document.getElementById('app');
+const CORREO = 'belenpellegrini.hys@gmail.com';
+
+/* ===================== CONTENIDO ===================== */
+// Bloques comunes. Cada bloque: [ícono, título, html]
+const B = {
+  antes: ['info', 'Antes de empezar', `
+    <p>La app reúne la información para preparar y responder a emergencias y desastres en los hospitales, los CAPS y el Área Programática Trelew. Es una <b>base orientadora</b>: las capacidades (camas, personal, ambulancias) son estimadas y no es un registro en tiempo real.</p>
+    <ul><li>Cada persona ve solo lo que corresponde a su participación y a sus permisos.</li>
+    <li>Lo que no se sabe se deja vacío o figura como «s/d (revisar)». No hace falta inventar datos.</li>
+    <li>La app no reemplaza al Servicio de Higiene y Seguridad de cada establecimiento: lo complementa. Las medidas, manuales y protocolos de cada lugar los propone su propio servicio.</li></ul>`],
+  ingreso: ['login', 'Entrar a la app', `
+    <ul><li>Entrá con el <b>usuario y la clave</b> que te dieron. Si no podés entrar, escribí a ${CORREO}.</li>
+    <li>La primera vez se abre <b>«Mis datos»</b>: es obligatorio completarlo (DNI, teléfonos, correos, institución, servicio, cargo e interna o externa). Donde no tengas el dato, elegí «No tengo».</li>
+    <li>Para corregir tus datos más adelante, tocá tu nombre en la barra de arriba.</li>
+    <li>Para tenerla como aplicación en el teléfono o la computadora, usá «Instalar la app».</li>
+    <li>Al terminar, tocá <b>«Salir»</b>, sobre todo en equipos compartidos.</li></ul>`],
+  espacios: ['workspaces', 'Mis espacios', `
+    <p>Si participás en más de un espacio (el COEsp, el COE hospitalario, un plan de contingencia o una herramienta), al entrar aparece <b>«Mis espacios»</b> para que elijas. Si participás en uno solo, la app entra directo.</p>
+    <ul><li>Los comités son el <b>COEsp de Trelew y Área Programática</b> y el <b>COE hospitalario · HMH y HZT</b>.</li>
+    <li>Los planes se eligen por tipo (incendio, evacuación, corte de energía, falta de agua, inundación, etc.), después el hospital y después sus dependencias.</li>
+    <li>«Para todos»: Agenda telefónica, Cartografía y Fuentes.</li>
+    <li>La app recuerda el último espacio. Para cambiar, usá «Cambiar de espacio» en la pantalla de inicio.</li></ul>`],
+  inicio: ['home', 'Pantalla de inicio', `
+    <ul><li><b>Alertas del SMN</b> vigentes para la zona y <b>estado de rutas</b> (Defensa Civil Chubut).</li>
+    <li><b>Próximas reuniones</b> y el resumen de <b>El Niño</b> (fase, embalse Ameghino y boletines).</li>
+    <li>Las <b>tarjetas</b> están agrupadas por tipo. El ícono (i) de cada tarjeta explica para qué sirve.</li>
+    <li>Arriba a la derecha está el botón <b>«Manual»</b>, que abre esta página.</li></ul>`],
+  todos: ['visibility', 'Lo que ven todos', `
+    <table><tr><th>Pantalla</th><th>Para qué</th></tr>
+    <tr><td>STAR-H y su tablero</td><td>Riesgo por amenaza en cada establecimiento. Lo ven todos en <b>solo lectura</b>; carga solo Administración.</td></tr>
+    <tr><td>Subcomisiones de trabajo</td><td>Las 6 subcomisiones del COEsp: mandato, integrantes y avance de sus tareas.</td></tr>
+    <tr><td>Agenda telefónica</td><td>Teléfonos y correos institucionales por localidad. Es el único lugar de los teléfonos: no se cargan en otras pantallas.</td></tr>
+    <tr><td>Cartografía</td><td>Mapas y láminas: antecedentes de inundación, relieve y establecimientos.</td></tr>
+    <tr><td>Fuentes</td><td>Normativa, bibliografía, boletines (SMN, IPA, CIIFEN), cursos y links.</td></tr>
+    <tr><td>Formularios para imprimir</td><td>STAR-H, PHR e ISH, en blanco o con lo cargado.</td></tr></table>`],
+  reglas: ['rule', 'Reglas de los datos', `
+    <ul><li><b>Los lugares salen de la base maestra.</b> Nombres, direcciones y coordenadas de hospitales, CAPS, albergues y receptoras vienen de una sola base. Si algo está mal, avisá a Higiene y Seguridad Laboral: no se carga un lugar repetido con otro nombre.</li>
+    <li><b>Las camas se cargan en la app</b>, en la ficha del establecimiento. De ahí salen el consolidado y el tablero.</li>
+    <li><b>Los teléfonos van en la Agenda telefónica.</b></li>
+    <li><b>Estado de ambulancias y vehículos:</b> Muy bueno, Bueno, Regular, Malo o Fuera de servicio (o «No sabe» si no lo sabés). Lo actualiza el referente de cada establecimiento.</li>
+    <li>Los datos se corrigen <b>en la app</b>, no en los documentos que la app genera.</li></ul>`],
+  respaldo: ['edit_note', 'Carga manual de respaldo', `
+    <p>Si la app no anda, se puede cargar a mano. En la <b>Ayuda</b> de cada pantalla aparece el recuadro <b>«Para cargar a mano (respaldo)»</b> con el enlace a la hoja CARGA MANUAL (solo si tu acceso permite cargar).</p>
+    <ul><li>Una fila por cosa, en la pestaña que corresponde.</li><li>El sistema la pasa sola a la app cada hora y escribe el resultado en la columna «Estado».</li><li>Si querés corregir algo ya cargado, poné su ID en la columna correspondiente.</li></ul>`],
+  sinred: ['wifi_off', 'Sin conexión', `
+    <p>Sin internet se muestran los últimos datos guardados en el equipo. Lo que cargues queda guardado y se envía cuando vuelve la conexión («Guardando…» / «Guardado ✓»). Para trabajar en papel, usá los formularios para imprimir.</p>`],
+  consultas: ['help', 'Consultas', `
+    <p>Cada pantalla tiene su <b>Ayuda</b>. Para dudas, errores o datos que no podés corregir, escribí a <b>${CORREO}</b> (Servicio de Higiene y Seguridad Laboral).</p>`]
+};
+
+const M = {
+  admin: { t: 'Administración', d: 'Para quien administra la app (Higiene y Seguridad Laboral).', ico: 'admin_panel_settings', s: [
+    B.antes, B.ingreso,
+    ['badge', 'Qué puede hacer Administración', `
+      <p>Administración ve y carga todo, en todos los módulos y establecimientos. Es la única que carga STAR-H e ISH.</p>
+      <table><tr><th>Dónde</th><th>Qué</th></tr>
+      <tr><td>Mi perfil (tocar el nombre)</td><td>Documentos de trabajo, <b>Personas y accesos</b> (ficha única de cada persona, espacios, funciones, permisos y claves), Proyectos y funciones, Matriz operativa, Subcomisiones, Solicitudes a organismos, <b>Últimos ingresos</b> y <b>Ver como</b>.</td></tr>
+      <tr><td>Ver como</td><td>Muestra la app como la ve otra persona, en solo lectura. «Salir» vuelve a tu usuario.</td></tr>
+      <tr><td>Reuniones, acuerdos y documentos</td><td>Programar reuniones, tomar asistencia, cargar acuerdos, generar el acta (Doc) y publicar documentos con «Visible para» (Todos, Integrantes del órgano, Parte interna o Solo Administración).</td></tr>
+      <tr><td>Carga manual</td><td>En cada Ayuda, además del enlace a la hoja, el botón «Pasar ahora a la app».</td></tr></table>`],
+    B.espacios, B.inicio, B.todos,
+    ['account_tree', 'Base maestra y libros', `
+      <ul><li>Personas, espacios y participaciones: libro de la app (hojas ESPACIOS, INTEGRANTES, PERMISOS, ORGANOS). Los nombres y el estado de los órganos salen de ORGANOS.</li>
+      <li>Lugares, camas y contactos: <b>BASE · Establecimientos de salud</b>. LUGARES, CAMAS y CONTACTOS se alimentan por fórmula: no escribir encima.</li>
+      <li>Subcomisiones: hojas SUBCOMISIONES y SUBCOMISIONES · INTEGRANTES; tareas en la matriz operativa (columna «Subcomisiones»).</li></ul>`],
+    ['construction', 'App en mantenimiento', `
+      <p>El archivo <b>mantenimiento.json</b> del repositorio («activo»: true o false) muestra a pantalla completa el cartel «APP EN MANTENIMIENTO». Solo Administración puede seguir con «Entrar igual (Administración)». Si alguien que no es Administración ingresa, el cartel vuelve en el acto.</p>`],
+    B.reglas, B.respaldo,
+    ['gavel', 'Regla de edición', `<p>Los datos y los textos se cargan y se corrigen en la app o por el chat con Claude, nunca en el Doc generado: lo que se corrige en el Doc no vuelve a la app. El Doc se toca a mano solo en la revisión final. Sin PDF hasta la aprobación final.</p>`],
+    B.sinred, B.consultas] },
+
+  interno: { t: 'Integrante interno del COEsp', d: 'Personal de los hospitales y del Área Programática que integra el COEsp.', ico: 'groups', s: [
+    B.antes, B.ingreso, B.espacios, B.inicio,
+    ['event_note', 'COEsp · Reuniones, acuerdos y documentos', `
+      <ul><li><b>Documentos</b>: ordenados por sección (A Administrativos, B Derivación y traslados, … M Después del evento) y anexos. «Para validar» reúne los que esperan revisión. Como integrante interno ves también lo del COEsp interno.</li>
+      <li><b>Acuerdos y tareas</b>: responsable, plazo y estado de cada acuerdo; se filtra por estado o por texto.</li>
+      <li><b>Establecimientos</b>: registro único de la red.</li>
+      <li><b>Necesidades especiales</b>: solo si tu acceso lo permite (ver el manual de Farmacia y Epidemiología).</li></ul>`],
+    ['workspaces', 'Subcomisiones', `
+      <p>El COEsp trabaja en 6 subcomisiones: 1 Evaluación de riesgos (STAR-H), 2 Derivaciones y traslados, 3 Población con necesidades especiales, 4 Comunicación (interna, interinstitucional y con la comunidad), 5 Información, territorio y recursos, y 6 Monitoreo epidemiológico. Las subcomisiones proponen, el plenario del COEsp aprueba y la Dirección valida.</p>`],
+    ['apps', 'Otras pantallas del COEsp', `
+      <table><tr><th>Pantalla</th><th>Para qué</th></tr>
+      <tr><td>Derivaciones y albergues</td><td>Receptoras, albergues y criterios de derivación por localidad.</td></tr>
+      <tr><td>Establecimientos · consolidado</td><td>Camas, personal y ambulancias del Área Programática.</td></tr>
+      <tr><td>Transportes y distancias</td><td>Ambulancias por hospital, medios privados y especiales, distancias entre lugares.</td></tr>
+      <tr><td>Roles de llamada</td><td>Quién llama a quién, por establecimiento, contingencia y turno.</td></tr>
+      <tr><td>Vulnerabilidad social</td><td>Barrios de Trelew a mirar primero ante lluvia o inundación.</td></tr>
+      <tr><td>Anexos por hospital</td><td>Anexos A a M: parte común y ficha de cada unidad.</td></tr>
+      <tr><td>Tablero de control</td><td>Estado general, por unidad y por establecimiento (si tu acceso lo incluye).</td></tr></table>`],
+    B.todos, B.reglas, B.sinred, B.consultas] },
+
+  externo: { t: 'Integrante externo del COEsp', d: 'Organismos y personas de fuera de los hospitales (Municipio, Protección Civil, Bomberos, universidad, otros).', ico: 'public', s: [
+    B.antes, B.ingreso, B.espacios, B.inicio,
+    ['event_note', 'COEsp · Reuniones, acuerdos y documentos', `
+      <ul><li>Ves los documentos del <b>COEsp completo</b> (no los de la parte interna), los acuerdos y tareas, y el registro de establecimientos.</li>
+      <li>Las próximas reuniones aparecen en la pantalla de inicio.</li></ul>
+      <div class="nota">Los integrantes externos <b>no acceden a datos de pacientes</b>. En «Necesidades especiales» no aparece información para tu usuario.</div>`],
+    ['workspaces', 'Subcomisiones', `<p>Podés integrar subcomisiones como COE externo (por ejemplo 1 Evaluación de riesgos, 4b Comunicación interinstitucional o 5 Información, territorio y recursos). En «Subcomisiones de trabajo» ves el mandato, los integrantes y el avance de las tareas.</p>`],
+    ['apps', 'Otras pantallas', `
+      <table><tr><th>Pantalla</th><th>Para qué</th></tr>
+      <tr><td>Derivaciones y albergues</td><td>Receptoras, albergues y criterios por localidad. Si tu acceso dice «Cargar», podés actualizar los datos de tu organismo (por ejemplo albergues).</td></tr>
+      <tr><td>Transportes y distancias</td><td>Medios de traslado y distancias entre lugares.</td></tr>
+      <tr><td>Cartografía y vulnerabilidad social</td><td>Mapas y barrios a priorizar.</td></tr></table>`],
+    B.todos, B.reglas, B.respaldo, B.sinred, B.consultas] },
+
+  coeh: { t: 'Integrante del COE hospitalario · HMH y HZT', d: 'Equipo de conducción de la respuesta en el Hospital María Humphreys y el Hospital Zonal Trelew.', ico: 'local_hospital', s: [
+    B.antes, B.ingreso, B.espacios,
+    ['local_hospital', 'El COE hospitalario', `
+      <p>El COE hospitalario es <b>uno solo para el HMH y el HZT</b>, que comparten el equipo directivo. En «Mis espacios» aparece como <b>COE hospitalario · HMH y HZT</b>: ahí están sus reuniones, acuerdos y documentos.</p>
+      <ul><li>El documento central es el <b>POE de activación, conducción y articulación del COE hospitalario</b> (POE-COE-HMH-HZT-001/2026), «Para validar».</li>
+      <li>Niveles de alerta hospitalaria: <b>Nivel 1 · Alistamiento</b>, <b>Nivel 2 · Respuesta parcial</b> y <b>Nivel 3 · Respuesta plena</b>. Los declara la Dirección; una alerta del SMN no los activa sola.</li>
+      <li>Higiene y Seguridad Laboral asesora a la conducción en la seguridad del personal y de las instalaciones (Ley 19.587 y Dto. 351/79).</li></ul>`],
+    ['directions_run', 'Planes de contingencia del HMH y del HZT', `
+      <p>En «Gestión de contingencias» están los planes de cada hospital: el Plan general (base común), el de evacuación y los de cada amenaza (corte de energía, falta de agua, inundación, incidente con múltiples víctimas, pandemia, residuos patológicos). El Plan general de cada hospital enlaza el POE del COE hospitalario.</p>`],
+    ['phone_in_talk', 'Roles de llamada y ficha del establecimiento', `
+      <ul><li><b>Roles de llamada</b>: la cadena de llamadas por hospital, contingencia y turno. Es la convocatoria del COE hospitalario.</li>
+      <li><b>Ficha del establecimiento</b> y <b>Establecimientos · consolidado</b>: camas, servicios críticos, agua, energía, personal y ambulancias, que alimentan la sala de situación.</li></ul>`],
+    B.inicio, B.todos, B.reglas, B.sinred, B.consultas] },
+
+  referente: { t: 'Referente de establecimiento', d: 'Quien carga los datos de su hospital, hospital rural, CAPS o puesto sanitario.', ico: 'apartment', s: [
+    B.antes, B.ingreso, B.espacios,
+    ['apartment', 'Ficha del establecimiento', `
+      <ul><li>Se completa <b>por partes</b>; cada cambio se guarda solo («Guardando…» / «Guardado ✓»).</li>
+      <li>Los datos precargados se revisan y se confirman con «Confirmar». Las secciones sugeridas para empezar aparecen marcadas en naranja.</li>
+      <li><b>Camas</b>: se cargan acá. Son estimadas.</li>
+      <li><b>Ambulancias y vehículos de apoyo</b>: patente, marca y modelo, año, estado (Muy bueno, Bueno, Regular, Malo o Fuera de servicio), si está en uso, equipamiento, capacidad y si sirve para barro, ripio o anegamiento. También se corrigen desde «Transportes y distancias». El HMH y el HZT comparten el servicio y se cargan en la ficha del HZT.</li>
+      <li>Los <b>teléfonos y correos</b> del establecimiento van en la Agenda telefónica.</li>
+      <li>El nombre y la dirección del establecimiento salen de la base maestra: si están mal, avisá; no los cambies por tu cuenta.</li>
+      <li>Se puede imprimir en blanco o con lo cargado.</li></ul>`],
+    ['accessible', 'Pacientes con necesidades especiales', `
+      <p>Si tu acceso lo permite, cargás los pacientes dependientes de tu localidad (electrodependientes, oxigenodependientes, diálisis, insulinodependientes, asistencia mayor) en el libro confidencial de tu ciudad. En la app se ven solo cantidades. Con «Listado con datos» podés imprimir el listado CONFIDENCIAL de tu ciudad: no queda guardado en el equipo y cada impresión queda registrada.</p>`],
+    B.inicio, B.todos, B.reglas, B.respaldo, B.sinred, B.consultas] },
+
+  pacientes: { t: 'Farmacia y Epidemiología', d: 'Quienes consolidan los registros de pacientes con necesidades especiales y el monitoreo epidemiológico.', ico: 'vaccines', s: [
+    B.antes, B.ingreso, B.espacios,
+    ['accessible', 'Pacientes con necesidades especiales', `
+      <ul><li>Los datos de los pacientes se cargan en el <b>libro confidencial de cada ciudad</b> (carpeta confidencial, compartido persona por persona).</li>
+      <li>En la app, en COEsp › <b>Necesidades especiales</b>, se ven <b>solo cantidades</b> por ciudad, tipo y zona; nunca datos personales en pantalla.</li>
+      <li>Con el permiso «Listado con datos» se imprime el listado CONFIDENCIAL: no queda guardado en el equipo y cada impresión queda registrada.</li>
+      <li>Es una lista cerrada: los integrantes externos nunca acceden.</li></ul>`],
+    ['monitor_heart', 'Subcomisiones 3 y 6', `
+      <p>Farmacia y Epidemiología integran la <b>Subcomisión 3 · Población con necesidades especiales</b> (consolidar los registros de pacientes dependientes) y la <b>Subcomisión 6 · Monitoreo epidemiológico</b> (vigilancia epidemiológica y zoonótica). En «Subcomisiones de trabajo» están sus integrantes y tareas.</p>`],
+    B.inicio, B.todos, B.reglas, B.respaldo, B.sinred, B.consultas] }
+};
+const ORDEN = ['admin', 'interno', 'externo', 'coeh', 'referente', 'pacientes'];
+
+/* ===================== PERFIL ===================== */
+async function perfiles() {
+  const u = S.sesion.usuario() || {};
+  if (u.rol === 'Administración' && !u.vistaDe) return { mios: ['admin'], todos: true };
+  const mios = [];
+  let esp = [], tipo = '';
+  try { const r = await S.api('espacios'); if (r && r.ok) esp = (r.espacios || []).map(e => e.id); } catch (e) {}
+  try { const r = await S.api('mis_datos'); if (r && r.ok !== false) tipo = String((r.persona || {}).tipo || ''); } catch (e) {}
+  if (esp.indexOf('COE-APTW') >= 0 || u.coe) mios.push(/^extern/i.test(tipo) ? 'externo' : 'interno');
+  if (esp.indexOf('COEH-HMH') >= 0) mios.push('coeh');
+  if ((u.estab || []).length) mios.push('referente');
+  const nv = u.niveles || {};
+  if (!(u.estab || []).length && /cargar|ver|aprobar/i.test((nv['Pacientes con necesidades especiales'] || '') + (nv['Pacientes · listado con datos'] || ''))) mios.push('pacientes');
+  if (!mios.length) mios.push(/^extern/i.test(tipo) ? 'externo' : 'interno');
+  return { mios: mios.filter((x, i) => mios.indexOf(x) === i), todos: false };
+}
+
+/* ===================== PINTAR ===================== */
+function html(k) {
+  const m = M[k], hoy = new Date().toLocaleDateString('es-AR');
+  return `<div class="portada"><div class="k">Manual de usuario</div><h2>${E(m.t)}</h2><p>${E(m.d)}</p><p>App de emergencias y desastres · COEsp de Trelew y Área Programática · Actualizado al ${hoy}</p></div>
+    <div class="indice"><b>Contenido</b><ol>${m.s.map(s => `<li>${E(s[1])}</li>`).join('')}</ol></div>
+    ${m.s.map((s, i) => `<h3><span class="ms">${s[0]}</span>${i + 1}. ${E(s[1])}</h3>${s[2]}`).join('')}
+    <p class="meta">Servicio de Higiene y Seguridad Laboral · HMH y HZT. Este manual se actualiza cada vez que cambia la app.</p>`;
+}
+function descargar(k) {
+  const css = document.querySelector('style').textContent;
+  const doc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Manual de usuario · ${E(M[k].t)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<style>${css}</style></head><body><main><article>${html(k)}</article></main>
+<footer><img src="https://hyslhmh-sudo.github.io/emergencias/logo-hysl.png" alt="Hospitales más seguros para las personas"></footer></body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8' }));
+  a.download = 'Manual de usuario · ' + M[k].t.replace(/[\\/:*?"<>|]/g, '') + '.html';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+let P = null, act = '';
+function pintar() {
+  const lista = P.todos ? ORDEN : P.mios;
+  const chips = lista.map(k => `<button type="button" class="chip${k === act ? ' act' : ''}${P.mios.indexOf(k) >= 0 ? ' tuyo' : ''}" data-k="${k}"><span class="ms" style="font-size:18px">${M[k].ico}</span>${E(M[k].t)}</button>`).join('');
+  app.innerHTML = `<div class="elegir no-imp"><p>${P.todos ? 'Administración ve todos los manuales.' : lista.length > 1 ? 'Según tu perfil, estos son tus manuales:' : 'Este es el manual de tu perfil:'}</p><div class="chips">${chips}</div>
+      <div class="acc"><button type="button" class="btn" id="bDesc"><span class="ms">download</span>Descargar este manual</button><button type="button" class="btn sec" id="bImp"><span class="ms">print</span>Imprimir</button></div></div>
+    <article>${html(act)}</article>`;
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { act = b.dataset.k; pintar(); window.scrollTo(0, 0); });
+  document.getElementById('bDesc').onclick = () => descargar(act);
+  document.getElementById('bImp').onclick = () => window.print();
+}
+document.getElementById('btnImp').onclick = () => window.print();
+(async function () {
+  P = await perfiles();
+  const pedido = (location.hash || '').slice(1);
+  act = ORDEN.indexOf(pedido) >= 0 && (P.todos || P.mios.indexOf(pedido) >= 0) ? pedido : P.mios[0];
+  pintar();
+})();
+})();
+</script>
+</body>
+</html>
