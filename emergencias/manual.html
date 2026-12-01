@@ -90,7 +90,7 @@ const B = {
     <li>Al terminar, tocá <b>«Salir»</b>, sobre todo en equipos compartidos.</li></ul>`],
   espacios: ['workspaces', 'Mis espacios', `
     <p>Si participás en más de un espacio (el COEsp, el COE hospitalario, un plan de contingencia o una herramienta), al entrar aparece <b>«Mis espacios»</b> para que elijas. Si participás en uno solo, la app entra directo.</p>
-    <ul><li>Los comités son el <b>COEsp de Trelew y Área Programática</b> y el <b>COE hospitalario · HMH y HZT</b>.</li>
+    <ul><li>Los comités son el <b>COEsp de Trelew y Área Programática</b> (prepara) y el <b>COE hospitalario · HMH y HZT</b> (responde dentro de los dos hospitales).</li>
     <li>Los planes se eligen por tipo (incendio, evacuación, corte de energía, falta de agua, inundación, etc.), después el hospital y después sus dependencias.</li>
     <li>«Para todos»: Agenda telefónica, Cartografía y Fuentes.</li>
     <li>La app recuerda el último espacio. Para cambiar, usá «Cambiar de espacio» en la pantalla de inicio.</li></ul>`],
@@ -143,20 +143,36 @@ const M = {
     ['gavel', 'Regla de edición', `<p>Los datos y los textos se cargan y se corrigen en la app o por el chat con Claude, nunca en el Doc generado: lo que se corrige en el Doc no vuelve a la app. El Doc se toca a mano solo en la revisión final. Sin PDF hasta la aprobación final.</p>`],
     B.sinred, B.consultas] },
 
-  interno: { t: 'Integrante interno del COEsp', d: 'Personal de los hospitales y del Área Programática que integra el COEsp.', ico: 'groups', s: [
-    B.antes, B.ingreso, B.espacios, B.inicio,
+  interno: { t: 'Personal de los hospitales y del Área Programática', d: 'Para quienes trabajan en el HMH, el HZT, los hospitales rurales o el Área Programática y participan en el COEsp, en el COE hospitalario o en los dos.', ico: 'groups', s: [
+    B.antes, B.ingreso,
+    ['compare_arrows', 'Dos comités distintos', `
+      <p>En la app hay dos comités. Muchas personas están en los dos, pero cumplen funciones distintas:</p>
+      <table><tr><th></th><th>COEsp de Trelew y Área Programática</th><th>COE hospitalario · HMH y HZT</th></tr>
+      <tr><td>Para qué</td><td><b>Prepararse</b>: planificar antes de la emergencia (riesgos, derivaciones, pacientes con necesidades especiales, comunicación, información y monitoreo epidemiológico).</td><td><b>Responder</b>: conducir la respuesta dentro de los dos hospitales cuando hay una emergencia.</td></tr>
+      <tr><td>Quiénes</td><td>Hospitales, Área Programática y organismos de afuera (Municipio, Protección Civil, Bomberos, universidad, otros).</td><td>Solo personal del HMH y del HZT (20 integrantes), con la conducción de la Dirección.</td></tr>
+      <tr><td>Cómo trabaja</td><td>Reuniones del plenario y 6 subcomisiones.</td><td>Se activa por niveles (1 Alistamiento, 2 Respuesta parcial, 3 Respuesta plena) según su POE.</td></tr>
+      <tr><td>Dónde está en la app</td><td>«Mis espacios» › COEsp de Trelew y Área Programática.</td><td>«Mis espacios» › COE hospitalario · HMH y HZT.</td></tr></table>
+      <p>Si figurás en uno solo, la app te muestra solo ese.</p>`],
+    B.espacios, B.inicio,
     ['event_note', 'COEsp · Reuniones, acuerdos y documentos', `
-      <ul><li><b>Documentos</b>: ordenados por sección (A Administrativos, B Derivación y traslados, … M Después del evento) y anexos. «Para validar» reúne los que esperan revisión. Como integrante interno ves también lo del COEsp interno.</li>
+      <ul><li><b>Documentos</b>: ordenados por sección (A Administrativos, B Derivación y traslados, … M Después del evento) y anexos. «Para validar» reúne los que esperan revisión. Como personal interno ves también lo del COEsp interno.</li>
       <li><b>Acuerdos y tareas</b>: responsable, plazo y estado de cada acuerdo; se filtra por estado o por texto.</li>
       <li><b>Establecimientos</b>: registro único de la red.</li>
       <li><b>Necesidades especiales</b>: solo si tu acceso lo permite (ver el manual de Farmacia y Epidemiología).</li></ul>`],
-    ['workspaces', 'Subcomisiones', `
-      <p>El COEsp trabaja en 6 subcomisiones: 1 Evaluación de riesgos (STAR-H), 2 Derivaciones y traslados, 3 Población con necesidades especiales, 4 Comunicación (interna, interinstitucional y con la comunidad), 5 Información, territorio y recursos, y 6 Monitoreo epidemiológico. Las subcomisiones proponen, el plenario del COEsp aprueba y la Dirección valida.</p>`],
-    ['apps', 'Otras pantallas del COEsp', `
+    ['workspaces', 'Subcomisiones del COEsp', `
+      <p>1 Evaluación de riesgos (STAR-H), 2 Derivaciones y traslados, 3 Población con necesidades especiales, 4 Comunicación (interna, interinstitucional y con la comunidad), 5 Información, territorio y recursos, y 6 Monitoreo epidemiológico. Las subcomisiones proponen, el plenario del COEsp aprueba y la Dirección valida.</p>`],
+    ['local_hospital', 'Si integrás el COE hospitalario · HMH y HZT', `
+      <ul><li>Es <b>uno solo para el HMH y el HZT</b>, que comparten el equipo directivo. En su espacio están sus reuniones, acuerdos y documentos.</li>
+      <li>Su documento central es el <b>POE de activación, conducción y articulación</b> (POE-COE-HMH-HZT-001/2026), «Para validar». Lo enlaza también el Plan general de contingencia de cada hospital.</li>
+      <li>Los niveles los declara la Dirección; una alerta del SMN no los activa sola.</li>
+      <li>La convocatoria sale de <b>Roles de llamada</b> (cadena de llamadas por hospital, contingencia y turno).</li>
+      <li>Higiene y Seguridad Laboral asesora a la conducción en la seguridad del personal y de las instalaciones (Ley 19.587 y Dto. 351/79).</li></ul>`],
+    ['apps', 'Otras pantallas', `
       <table><tr><th>Pantalla</th><th>Para qué</th></tr>
+      <tr><td>Gestión de contingencias</td><td>Planes de cada hospital: Plan general, evacuación y planes por amenaza.</td></tr>
       <tr><td>Derivaciones y albergues</td><td>Receptoras, albergues y criterios de derivación por localidad.</td></tr>
       <tr><td>Establecimientos · consolidado</td><td>Camas, personal y ambulancias del Área Programática.</td></tr>
-      <tr><td>Transportes y distancias</td><td>Ambulancias por hospital, medios privados y especiales, distancias entre lugares.</td></tr>
+      <tr><td>Transportes y distancias</td><td>Ambulancias por hospital, medios privados y especiales, distancias.</td></tr>
       <tr><td>Roles de llamada</td><td>Quién llama a quién, por establecimiento, contingencia y turno.</td></tr>
       <tr><td>Vulnerabilidad social</td><td>Barrios de Trelew a mirar primero ante lluvia o inundación.</td></tr>
       <tr><td>Anexos por hospital</td><td>Anexos A a M: parte común y ficha de cada unidad.</td></tr>
@@ -167,7 +183,7 @@ const M = {
     B.antes, B.ingreso, B.espacios, B.inicio,
     ['event_note', 'COEsp · Reuniones, acuerdos y documentos', `
       <ul><li>Ves los documentos del <b>COEsp completo</b> (no los de la parte interna), los acuerdos y tareas, y el registro de establecimientos.</li>
-      <li>Las próximas reuniones aparecen en la pantalla de inicio.</li></ul>
+      <li>Las próximas reuniones aparecen en la pantalla de inicio.</li><li>El COE hospitalario (HMH y HZT) es solo del personal de los hospitales: los integrantes externos no lo integran.</li></ul>
       <div class="nota">Los integrantes externos <b>no acceden a datos de pacientes</b>. En «Necesidades especiales» no aparece información para tu usuario.</div>`],
     ['workspaces', 'Subcomisiones', `<p>Podés integrar subcomisiones como COE externo (por ejemplo 1 Evaluación de riesgos, 4b Comunicación interinstitucional o 5 Información, territorio y recursos). En «Subcomisiones de trabajo» ves el mandato, los integrantes y el avance de las tareas.</p>`],
     ['apps', 'Otras pantallas', `
@@ -176,20 +192,6 @@ const M = {
       <tr><td>Transportes y distancias</td><td>Medios de traslado y distancias entre lugares.</td></tr>
       <tr><td>Cartografía y vulnerabilidad social</td><td>Mapas y barrios a priorizar.</td></tr></table>`],
     B.todos, B.reglas, B.respaldo, B.sinred, B.consultas] },
-
-  coeh: { t: 'Integrante del COE hospitalario · HMH y HZT', d: 'Equipo de conducción de la respuesta en el Hospital María Humphreys y el Hospital Zonal Trelew.', ico: 'local_hospital', s: [
-    B.antes, B.ingreso, B.espacios,
-    ['local_hospital', 'El COE hospitalario', `
-      <p>El COE hospitalario es <b>uno solo para el HMH y el HZT</b>, que comparten el equipo directivo. En «Mis espacios» aparece como <b>COE hospitalario · HMH y HZT</b>: ahí están sus reuniones, acuerdos y documentos.</p>
-      <ul><li>El documento central es el <b>POE de activación, conducción y articulación del COE hospitalario</b> (POE-COE-HMH-HZT-001/2026), «Para validar».</li>
-      <li>Niveles de alerta hospitalaria: <b>Nivel 1 · Alistamiento</b>, <b>Nivel 2 · Respuesta parcial</b> y <b>Nivel 3 · Respuesta plena</b>. Los declara la Dirección; una alerta del SMN no los activa sola.</li>
-      <li>Higiene y Seguridad Laboral asesora a la conducción en la seguridad del personal y de las instalaciones (Ley 19.587 y Dto. 351/79).</li></ul>`],
-    ['directions_run', 'Planes de contingencia del HMH y del HZT', `
-      <p>En «Gestión de contingencias» están los planes de cada hospital: el Plan general (base común), el de evacuación y los de cada amenaza (corte de energía, falta de agua, inundación, incidente con múltiples víctimas, pandemia, residuos patológicos). El Plan general de cada hospital enlaza el POE del COE hospitalario.</p>`],
-    ['phone_in_talk', 'Roles de llamada y ficha del establecimiento', `
-      <ul><li><b>Roles de llamada</b>: la cadena de llamadas por hospital, contingencia y turno. Es la convocatoria del COE hospitalario.</li>
-      <li><b>Ficha del establecimiento</b> y <b>Establecimientos · consolidado</b>: camas, servicios críticos, agua, energía, personal y ambulancias, que alimentan la sala de situación.</li></ul>`],
-    B.inicio, B.todos, B.reglas, B.sinred, B.consultas] },
 
   referente: { t: 'Referente de establecimiento', d: 'Quien carga los datos de su hospital, hospital rural, CAPS o puesto sanitario.', ico: 'apartment', s: [
     B.antes, B.ingreso, B.espacios,
@@ -216,7 +218,7 @@ const M = {
       <p>Farmacia y Epidemiología integran la <b>Subcomisión 3 · Población con necesidades especiales</b> (consolidar los registros de pacientes dependientes) y la <b>Subcomisión 6 · Monitoreo epidemiológico</b> (vigilancia epidemiológica y zoonótica). En «Subcomisiones de trabajo» están sus integrantes y tareas.</p>`],
     B.inicio, B.todos, B.reglas, B.respaldo, B.sinred, B.consultas] }
 };
-const ORDEN = ['admin', 'interno', 'externo', 'coeh', 'referente', 'pacientes'];
+const ORDEN = ['admin', 'interno', 'externo', 'referente', 'pacientes'];
 
 /* ===================== PERFIL ===================== */
 async function perfiles() {
@@ -227,7 +229,7 @@ async function perfiles() {
   try { const r = await S.api('espacios'); if (r && r.ok) esp = (r.espacios || []).map(e => e.id); } catch (e) {}
   try { const r = await S.api('mis_datos'); if (r && r.ok !== false) tipo = String((r.persona || {}).tipo || ''); } catch (e) {}
   if (esp.indexOf('COE-APTW') >= 0 || u.coe) mios.push(/^extern/i.test(tipo) ? 'externo' : 'interno');
-  if (esp.indexOf('COEH-HMH') >= 0) mios.push('coeh');
+  if (esp.indexOf('COEH-HMH') >= 0 && mios.indexOf('interno') < 0) mios.push('interno'); // 30/11/2026 · el COE hospitalario va dentro del manual del personal interno
   if ((u.estab || []).length) mios.push('referente');
   const nv = u.niveles || {};
   if (!(u.estab || []).length && /cargar|ver|aprobar/i.test((nv['Pacientes con necesidades especiales'] || '') + (nv['Pacientes · listado con datos'] || ''))) mios.push('pacientes');
@@ -269,7 +271,7 @@ function pintar() {
 document.getElementById('btnImp').onclick = () => window.print();
 (async function () {
   P = await perfiles();
-  const pedido = (location.hash || '').slice(1);
+  const pedido = (location.hash || '').slice(1).replace(/^coeh$/, 'interno');
   act = ORDEN.indexOf(pedido) >= 0 && (P.todos || P.mios.indexOf(pedido) >= 0) ? pedido : P.mios[0];
   pintar();
 })();
