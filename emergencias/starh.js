@@ -683,7 +683,22 @@
     a.textContent = 'APP EN MANTENIMIENTO · solo Administración puede usarla ahora';
     (document.body || document.documentElement).appendChild(a);
   }
+  var ULT = null;
+  function permitido() { // ¿puede seguir sin cartel? Solo Administración (sesión propia, no «Ver como») o la pantalla de ingreso sin sesión
+    if (esAdmin()) return Date.now() - S.store.get('mant.entrar', 0) < 1800000;
+    if (propio()) return false; // cualquier otra persona con sesión: cartel siempre
+    var paso = S.store.get('mant.adm', 0); return !!(paso && Date.now() - paso < 1800000);
+  }
+  // 30/11/2026 21:05 · Belén: «todos pueden entrar como administración». Causa: «Ingreso de Administración» abría la pantalla de ingreso
+  // a cualquiera y, al ingresar sin recargar, el cartel no se volvía a revisar. Ahora se revisa cada segundo: quien ingresa y no es
+  // Administración vuelve a ver el cartel en el acto (y su sesión se cierra para que no quede adentro).
+  setInterval(function () {
+    if (!ULT || !ULT.activo || permitido()) return;
+    var u = propio(); if (u && u.rol !== 'Administración') { S.store.del('mant.adm'); }
+    if (!document.getElementById('mantenimientoCartel')) { var a = document.getElementById('mantenimientoAviso'); if (a) a.remove(); poner(ULT); }
+  }, 1000);
   function revisar(m) {
+    ULT = m;
     if (!m || !m.activo) { S.store.del && S.store.del('mant.adm'); return; }
     if (esAdmin() && Date.now() - S.store.get('mant.entrar', 0) < 1800000) { aviso(); return; } // Administración eligió «Entrar igual» (30 min)
     if (esAdmin()) { poner(m); return; }
