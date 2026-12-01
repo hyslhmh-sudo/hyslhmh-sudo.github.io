@@ -98,14 +98,16 @@ const PEST = [
   // Reuniones, Órganos e integrantes y Accesos: solo Administración, en un grupo aparte al final («Administración»).
   // Los demás ven las próximas 2 reuniones en la pantalla de inicio.
   ['doc', 'Documentos', 'description'], ['acu', 'Acuerdos y tareas', 'task_alt'],
-  ['lug', 'Establecimientos', 'local_hospital'], // 14/11/2026 (Belén: «estos enlaces no irían acá»): la pestaña Enlaces se quitó; los enlaces están en Fuentes › Links a páginas.
-  ['pac', 'Necesidades especiales', 'accessible'], // lista cerrada: solo cantidades
+  ['lug', 'Establecimientos', 'local_hospital', 'adm'], // 30/11/2026 (Belén: «todo tiene su propio espacio»): solo Administración (edita LUGARES y los libros); el resto usa la tarjeta Establecimientos · 14/11/2026 (Belén: «estos enlaces no irían acá»): la pestaña Enlaces se quitó; los enlaces están en Fuentes › Links a páginas.
+  ['pac', 'Necesidades especiales', 'accessible'], // lista cerrada: solo cantidades · 30/11/2026: sin pestaña; se entra por su tarjeta (red.html#pac, Subcomisión 3)
   ['reu', 'Reuniones', 'event_note', 'adm'], ['org', 'Órganos e integrantes', 'groups', 'adm'] // 16/11/2026 · «Accesos» se sacó: se maneja en Mi perfil › Personas y accesos (ficha única)
 ];
 const SOLO_ADM = ['reu', 'org', 'acc'];
 let D = S.store.get('red.cat', null), pest = (location.hash || '#doc').slice(1), filtro = {};
 // 12/11/2026 · «Programar reunión» desde la agenda de la pantalla de inicio: red.html#programar abre el diálogo (Administración).
 let PROG = pest === 'programar'; if (PROG) pest = 'reu';
+// 30/11/2026 · red.html#pac = pantalla propia de Pacientes (tarjeta de la Subcomisión 3): sin pestañas ni comentarios de reuniones.
+const SOLO_PAC = pest === 'pac';
 const adm = () => !!(D && D.admin);
 const nomOrg = id => { const o = (D && D.organos || []).filter(x => x.ID === id)[0]; return o ? o.Nombre : id; };
 const fechaN = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? Number(m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0')) : 0; };
@@ -124,7 +126,8 @@ function pintarPest() {
   const n = { pac: PAC && PAC.total != null ? PAC.total : '', acc: ((D.accesos || {}).permisos || []).length, reu: (D.reuniones || []).length, acu: (D.acuerdos || []).length, doc: (D.documentos || []).length, org: (D.organos || []).length, lug: (D.lugares || []).length, enl: (D.enlaces || []).length };
   const vePac = () => adm() || !!((D.niveles || {})['Pacientes con necesidades especiales']) || !!((D.niveles || {})['Pacientes · listado con datos']);
   const tab = p => `<button role="tab" data-p="${p[0]}" aria-selected="${p[0] === pest}"><span class="ms" style="font-size:17px">${p[2]}</span>${p[1]}<span class="n">${n[p[0]]}</span></button>`;
-  $('#pest').innerHTML = PEST.filter(p => !p[3] && (p[0] !== 'pac' || vePac())).map(tab).join('')
+  if (SOLO_PAC) { $('#pest').hidden = true; $('#bComentar').hidden = true; document.querySelector('header h1').firstChild.textContent = 'Pacientes con necesidades especiales'; document.title = 'Pacientes con necesidades especiales · Emergencias y desastres'; return; }
+  $('#pest').innerHTML = PEST.filter(p => !p[3] && p[0] !== 'pac').map(tab).join('')
     + (adm() ? `<span class="pest-adm" aria-hidden="true"><span class="ms" style="font-size:16px">admin_panel_settings</span>Administración</span>` + PEST.filter(p => p[3]).map(tab).join('') : '');
   $('#bComentar').hidden = !D.puedeComentar;
 }
@@ -435,10 +438,14 @@ function imprimirListado() {
     const quien = ((S.sesion.usuario() || {}).nombre) || 's/d', ahora = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
     const C = r.columnas, v = (f, k) => f[C.indexOf(k)] || '', j = (f, ks, sep) => ks.map(k => v(f, k)).filter(Boolean).map(E).join(sep || ' · ');
     const base = location.href.replace(/[^/]*$/, '');
+    // 30/11/2026 · Externos habilitados (Protección Civil, Salud municipal, Ordenamiento territorial): listado REDUCIDO para localizar, sin DNI ni datos clínicos.
+    const tablaReducida = l => `<table><thead><tr><th>N.º</th><th>Apellido y nombre</th><th>Domicilio · barrio · localidad</th><th>Teléfono</th><th>Contacto alternativo</th><th>Tipo de necesidad</th><th>Traslado asistido</th><th>Establecimiento de referencia</th></tr></thead><tbody>
+      ${l.filas.map((f, i) => `<tr><td>${i + 1}</td><td><b>${E(v(f, 'Apellido'))}</b> ${E(v(f, 'Nombre'))}</td><td>${j(f, ['Domicilio', 'Barrio o zona', 'Localidad'])}</td><td>${E(v(f, 'Teléfono'))}</td>
+        <td>${j(f, ['Contacto alternativo (familiar o cuidador)', 'Teléfono del contacto'])}</td><td>${E(v(f, 'Tipo de necesidad'))}</td><td>${E(v(f, 'Necesita traslado asistido'))}</td><td>${E(v(f, 'Establecimiento de referencia (hospital o CAPS)'))}</td></tr>`).join('')}</tbody></table>`;
     const hoja = l => `<section><div class="conf">CONFIDENCIAL · DATOS PERSONALES Y DE SALUD</div>
       <h1>Pacientes con necesidades especiales · ${E(l.ciudad)}</h1>
       <p class="sub">Establecimientos: ${E(l.establecimientos || 's/d')} · Activos: <b>${l.filas.length}</b> · Impreso por ${E(quien)} el ${E(ahora)}</p>
-      ${l.error ? `<p><b>${E(l.error)}</b></p>` : !l.filas.length ? '<p>Sin pacientes activos cargados.</p>' : `<table><thead><tr><th>N.º</th><th>Apellido y nombre</th><th>DNI</th><th>Fecha de nac.</th><th>Domicilio · barrio</th><th>Teléfono</th><th>Contacto alternativo</th><th>Patología · necesidad</th><th>Equipo · batería · oxígeno</th><th>Diálisis · cadena de frío</th><th>Traslado asistido</th><th>Establecimiento de referencia</th><th>Observaciones</th></tr></thead><tbody>
+      ${l.error ? `<p><b>${E(l.error)}</b></p>` : !l.filas.length ? '<p>Sin pacientes activos cargados.</p>' : r.reducido ? tablaReducida(l) : `<table><thead><tr><th>N.º</th><th>Apellido y nombre</th><th>DNI</th><th>Fecha de nac.</th><th>Domicilio · barrio</th><th>Teléfono</th><th>Contacto alternativo</th><th>Patología · necesidad</th><th>Equipo · batería · oxígeno</th><th>Diálisis · cadena de frío</th><th>Traslado asistido</th><th>Establecimiento de referencia</th><th>Observaciones</th></tr></thead><tbody>
       ${l.filas.map((f, i) => `<tr><td>${i + 1}</td><td><b>${E(v(f, 'Apellido'))}</b> ${E(v(f, 'Nombre'))}</td><td>${E(v(f, 'DNI'))}</td><td>${E(v(f, 'Fecha de nacimiento'))}</td>
         <td>${j(f, ['Domicilio', 'Barrio o zona', 'Localidad'])}</td><td>${E(v(f, 'Teléfono'))}</td><td>${j(f, ['Contacto alternativo (familiar o cuidador)', 'Teléfono del contacto'])}</td>
         <td>${j(f, ['Tipo de patología', 'Tipo de necesidad'])}</td><td>${E(v(f, 'Equipo médico'))}${v(f, 'Autonomía de batería (horas)') ? ' · batería ' + E(v(f, 'Autonomía de batería (horas)')) + ' h' : ''}${v(f, 'Oxígeno') ? ' · O₂: ' + E(v(f, 'Oxígeno')) : ''}</td>

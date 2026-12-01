@@ -119,8 +119,19 @@ function bloque(s) {
       <h3><span class="ms">groups</span>Integrantes</h3>${integ.length ? integ.map(persona).join('') : '<p class="vacio">Todavía sin integrantes asignados.</p>'}
       <h3><span class="ms">task_alt</span>Tareas</h3>
       ${tar.length ? `<div class="avance"><span class="barra-av"><i style="width:${pct}%"></i></span>${hechas} de ${tar.length}</div><div style="margin-top:8px">${tar.map(tarea).join('')}</div>` : '<p class="vacio">Todavía sin tareas asignadas.</p>'}
+      ${comentarios(s)}
       ${D.puedeCargar ? `<div class="acc no-imp"><a class="btn" href="coe.html#mp-personas"><span class="ms">person_add</span>Asignar integrantes</a><a class="btn" href="coe.html#mp-matriz"><span class="ms">add_task</span>Asignar tareas</a></div>` : ''}
     </div></section>`;
+}
+// 30/11/2026 · Comentarios de la subcomisión (Belén: «pueden agregar comentarios todos»): los ven y escriben sus integrantes; Administración, todas.
+function comentarios(s) {
+  const mia = (D.misSc || []).indexOf(s.id) >= 0;
+  if (!mia) return '';
+  const L = (D.comentarios || []).filter(c => c.sc === s.id);
+  return `<h3><span class="ms">forum</span>Comentarios</h3>
+    ${L.length ? L.map(c => `<div class="tarea" style="--est:${E(s.c2)}"><div class="mini"><b>${E(c.nombre)}</b> · ${E(c.fecha)}</div><div style="white-space:pre-line;margin-top:4px">${E(c.texto)}</div></div>`).join('') : '<p class="vacio">Todavía sin comentarios.</p>'}
+    <form class="no-imp" data-com="${E(s.id)}" style="margin-top:8px"><textarea name="t" rows="3" maxlength="2000" required placeholder="Escribí tu comentario o propuesta para la subcomisión" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid #C9D2DE"></textarea>
+    <button class="btn" type="submit" style="margin-top:6px"><span class="ms">send</span>Comentar</button></form>`;
 }
 function pintar() {
   if (abierta && !D.subcomisiones.some(s => s.id === abierta)) abierta = '';
@@ -130,11 +141,17 @@ function pintar() {
     <p><b>Cómo se usa.</b> Tocá una subcomisión para ver su mandato, quién la coordina, quiénes la integran y cómo van sus tareas. Al abrir una se cierra la anterior.</p>
     <p><b>Tareas.</b> Son las de la matriz operativa del COEsp. Una misma tarea puede estar en varias subcomisiones. Los colores indican el estado: naranja pendiente, azul en curso, verde completada y gris reprogramada.</p>
     <p><b>Funcionamiento.</b> Las subcomisiones proponen, el plenario del COEsp aprueba y la Dirección valida. Cada una informa su avance en la reunión mensual del COEsp.</p>
+    <p><b>Comentarios.</b> Si integrás una subcomisión, al abrirla ves sus comentarios y podés escribir el tuyo; queda registrado quién y cuándo. Los comentarios de una subcomisión los ven solo sus integrantes.</p>
     <p><b>Correcciones.</b> Si falta alguien o un dato está mal, avisá a Higiene y Seguridad Laboral.</p>
     ${D.puedeCargar ? '<p><b>Para vos (Administración).</b> Integrantes: Mi perfil › Personas y accesos › ficha de la persona › Subcomisiones (una o varias, con su función). Tareas: Mi perfil › Matriz operativa › editar la tarea › Subcomisiones. Nombre, mandato, perfil y colores: hoja SUBCOMISIONES del libro de la app; para sacar una de la app, Estado = Inactiva.</p>' : ''}
   </details>
   ${fecha ? `<p class="datos">Datos al ${E(fecha)}</p>` : ''}
   ${D.subcomisiones.length ? D.subcomisiones.map(bloque).join('') : '<p class="vacio">Todavía no hay subcomisiones cargadas.</p>'}`;
+  app.querySelectorAll('form[data-com]').forEach(f => f.onsubmit = async ev => {
+    ev.preventDefault(); const b = f.querySelector('button'), t = f.t.value.trim(); if (!t) return; b.disabled = true;
+    try { const r = await S.api('subcom_comentar', { sc: f.dataset.com, texto: t }); if (!r || !r.ok) throw r; S.store.del('subcom.datos'); await cargar(); }
+    catch (e) { alert((e && (e.error || e.message)) || 'No se pudo guardar el comentario.'); b.disabled = false; }
+  });
   // Una sola abierta por vez (regla de la app: al abrir una se cierra la otra).
   app.querySelectorAll('.sc-cab').forEach(b => b.onclick = () => { const id = b.closest('.sc').dataset.sc; abierta = abierta === id ? '' : id; pintar(); if (abierta) { const n = app.querySelector(`[data-sc="${abierta}"]`); if (n) n.scrollIntoView({ block: 'nearest' }); } });
 }

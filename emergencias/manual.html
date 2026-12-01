@@ -102,7 +102,7 @@ const B = {
   todos: ['visibility', 'Lo que ven todos', `
     <table><tr><th>Pantalla</th><th>Para qué</th></tr>
     <tr><td>STAR-H y su tablero</td><td>Riesgo por amenaza en cada establecimiento. Lo ven todos en <b>solo lectura</b>; carga solo Administración.</td></tr>
-    <tr><td>Subcomisiones de trabajo</td><td>Las 6 subcomisiones del COEsp: mandato, integrantes y avance de sus tareas.</td></tr>
+    <tr><td>Subcomisiones de trabajo</td><td>Las 6 subcomisiones del COEsp: mandato, integrantes y avance de sus tareas. Si integrás una, ves y escribís sus comentarios.</td></tr>
     <tr><td>Agenda telefónica</td><td>Teléfonos y correos institucionales por localidad. Es el único lugar de los teléfonos: no se cargan en otras pantallas.</td></tr>
     <tr><td>Cartografía</td><td>Mapas y láminas: antecedentes de inundación, relieve y establecimientos.</td></tr>
     <tr><td>Fuentes</td><td>Normativa, bibliografía, boletines (SMN, IPA, CIIFEN), cursos y links.</td></tr>
@@ -158,7 +158,7 @@ const M = {
       <ul><li><b>Documentos</b>: ordenados por sección (A Administrativos, B Derivación y traslados, … M Después del evento) y anexos. «Para validar» reúne los que esperan revisión. Como personal interno ves también lo del COEsp interno.</li>
       <li><b>Acuerdos y tareas</b>: responsable, plazo y estado de cada acuerdo; se filtra por estado o por texto.</li>
       <li><b>Establecimientos</b>: registro único de la red.</li>
-      <li><b>Necesidades especiales</b>: solo si tu acceso lo permite (ver el manual de Farmacia y Epidemiología).</li></ul>`],
+      <li><b>Pacientes con necesidades especiales</b> (tarjeta propia, Subcomisión 3): solo si tu acceso lo permite (ver el manual de Farmacia y Epidemiología).</li></ul>`],
     ['workspaces', 'Subcomisiones del COEsp', `
       <p>1 Evaluación de riesgos (STAR-H), 2 Derivaciones y traslados, 3 Población con necesidades especiales, 4 Comunicación (interna, interinstitucional y con la comunidad), 5 Información, territorio y recursos, y 6 Monitoreo epidemiológico. Las subcomisiones proponen, el plenario del COEsp aprueba y la Dirección valida.</p>`],
     ['local_hospital', 'Si integrás el COE hospitalario · HMH y HZT', `
@@ -184,8 +184,8 @@ const M = {
     ['event_note', 'COEsp · Reuniones, acuerdos y documentos', `
       <ul><li>Ves los documentos del <b>COEsp completo</b> (no los de la parte interna), los acuerdos y tareas, y el registro de establecimientos.</li>
       <li>Las próximas reuniones aparecen en la pantalla de inicio.</li><li>El COE hospitalario (HMH y HZT) es solo del personal de los hospitales: los integrantes externos no lo integran.</li></ul>
-      <div class="nota">Los integrantes externos <b>no acceden a datos de pacientes</b>. En «Necesidades especiales» no aparece información para tu usuario.</div>`],
-    ['workspaces', 'Subcomisiones', `<p>Podés integrar subcomisiones como COE externo (por ejemplo 1 Evaluación de riesgos, 4b Comunicación interinstitucional o 5 Información, territorio y recursos). En «Subcomisiones de trabajo» ves el mandato, los integrantes y el avance de las tareas.</p>`],
+      <div class="nota">Los integrantes externos <b>no acceden a datos de pacientes</b>, salvo que Administración los habilite por su función (por ejemplo, Protección Civil o Salud municipal). En ese caso ven las cantidades y pueden imprimir un <b>listado reducido para localizar</b>: nombre, domicilio, teléfonos, tipo de necesidad y si necesita traslado asistido, sin DNI ni datos clínicos. Es confidencial y cada impresión queda registrada.</div>`],
+    ['workspaces', 'Subcomisiones', `<p>Podés integrar subcomisiones como COE externo (por ejemplo 1 Evaluación de riesgos, 4b Comunicación interinstitucional o 5 Información, territorio y recursos). En «Subcomisiones de trabajo» ves el mandato, los integrantes y el avance de las tareas, y podés dejar comentarios en las que integrás.</p>`],
     ['apps', 'Otras pantallas', `
       <table><tr><th>Pantalla</th><th>Para qué</th></tr>
       <tr><td>Derivaciones y albergues</td><td>Receptoras, albergues y criterios por localidad. Si tu acceso dice «Cargar», podés actualizar los datos de tu organismo (por ejemplo albergues).</td></tr>
@@ -211,8 +211,8 @@ const M = {
     B.antes, B.ingreso, B.espacios,
     ['accessible', 'Pacientes con necesidades especiales', `
       <ul><li>Los datos de los pacientes se cargan en el <b>libro confidencial de cada ciudad</b> (carpeta confidencial, compartido persona por persona).</li>
-      <li>Si tenés «Cargar», en COEsp › <b>Necesidades especiales</b> aparece el botón <b>«Abrir libro»</b> solo en la ciudad que te toca cargar. Abre el libro directamente; si no te abre, pedí que lo compartan con tu cuenta de Google.</li>
-      <li>En la app, en COEsp › <b>Necesidades especiales</b>, se ven <b>solo cantidades</b> por ciudad, tipo y zona; nunca datos personales en pantalla.</li>
+      <li>Si tenés «Cargar», en la tarjeta <b>Pacientes con necesidades especiales</b> (Subcomisión 3) aparece el botón <b>«Abrir libro»</b> solo en la ciudad que te toca cargar. Abre el libro directamente; si no te abre, pedí que lo compartan con tu cuenta de Google.</li>
+      <li>En la app, en la tarjeta <b>Pacientes con necesidades especiales</b> (Subcomisión 3), se ven <b>solo cantidades</b> por ciudad, tipo y zona; nunca datos personales en pantalla.</li>
       <li>Con el permiso «Listado con datos» se imprime el listado CONFIDENCIAL: no queda guardado en el equipo y cada impresión queda registrada.</li>
       <li>Es una lista cerrada: los integrantes externos nunca acceden.</li></ul>`],
     ['monitor_heart', 'Subcomisiones 3 y 6', `
