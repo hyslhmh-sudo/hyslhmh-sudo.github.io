@@ -902,11 +902,13 @@ function pintar() {
   // Para mover una tarjeta de subcomisión, cambiar su clave (k) de lista acá.
   // 30/11/2026 (Belén, hoja DEFINICIÓN DE SUBCOMISIONES): Vulnerabilidad pasa a SC-05; SC-03 = Pacientes; Roles de llamada sale del inicio
   // («no es real, es un borrador; lo trabajo yo»): Belén entra directo a roles-llamada.html.
+  // 01/12/2026 06:21 · Belén: Roles de llamada vuelve como tarjeta en SC-04 · Comunicación (pasos por tipo de emergencia: quién llama,
+  // a qué número, qué avisa). «Solo vos, por ahora»: la ve y la carga solo Administración (ROLES_OK, lo decide el servidor, roles_acceso).
   const SC_INI = [
     ['crisis_alert', 'Subcomisión 1 · Evaluación de riesgos', '#7A2E0E', '#E8590C', ['starh', 'ish', 'phr', 'imp']],
     ['ambulance', 'Subcomisión 2 · Derivaciones y traslados', '#7A1150', '#D6338A', ['deriv', 'transp']],
     ['accessible', 'Subcomisión 3 · Población con necesidades especiales', '#4A1F6B', '#8A3FB8', ['pac']],
-    ['campaign', 'Subcomisión 4 · Comunicación', '#6B5A00', '#C9A227', ['agenda']],
+    ['campaign', 'Subcomisión 4 · Comunicación', '#6B5A00', '#C9A227', ['roles', 'agenda']],
     ['map', 'Subcomisión 5 · Información, territorio y recursos', '#0B4E45', '#25A283', ['ficha', 'estab', 'carto', 'vuln']],
     ['monitor_heart', 'Subcomisión 6 · Monitoreo epidemiológico', '#0B4F6C', '#1689B8', ['sc6']],
     ['groups', 'COEsp · general', '', '', ['subcom', 'red', 'coe', 'anexos', 'control']],
