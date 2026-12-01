@@ -785,7 +785,7 @@ let VULN_PIDIENDO = false;
 function vulnAplica(L) { return L.some(a => /lluvi|tormenta|precipit/i.test(a.evento || '') && /trelew/i.test((a.lugares || []).join(' '))); }
 function vulnSmnHtml(L) {
   const u = S.sesion.token() ? (S.sesion.usuario() || {}) : null;
-  if (!u || !vulnAplica(L) || !(u.rol === 'Administración' || (u.niveles || {})['Vulnerabilidad social'])) return '';
+  if (!u || !vulnAplica(L)) return ''; // 30/11/2026 · la ven todos
   const V = S.store.get('vuln.b', null);
   if (!V || !V.barrios) { if (!VULN_PIDIENDO && navigator.onLine) { VULN_PIDIENDO = true; S.api('vuln_barrios', {}, 90000).then(r => { if (r && r.ok) { S.store.set('vuln.b', r); const c = S.store.get('smn.al', null); if (c) $('#alertasSmn').innerHTML = alertasSmnHtml(c); } }).catch(() => { }); }
     return '<div class="al-ok"><span class="ms">diversity_3</span><span>Buscando los barrios a mirar primero…</span></div>'; }
@@ -844,7 +844,7 @@ function pintar() {
   const RURALES = ['HOSPITAL RURAL GAIMAN', 'HOSPITAL RURAL DOLAVON', 'HOSPITAL RURAL LAS PLUMAS', 'HOSPITAL RURAL PASO DE INDIOS', 'HOSPITAL RURAL CAMARONES', 'PUESTO SANITARIO 28 DE JULIO', 'PUESTO SANITARIO DIQUE FLORENTINO AMEGHINO', 'PUESTO SANITARIO CERRO CÓNDOR', 'PUESTO SANITARIO LOS ALTARES', 'PUESTO SANITARIO EL MIRASOL', 'PUESTO SANITARIO GARAYALDE'];
   const esReferenteRural = !!(u && (u.estab || []).some(e => RURALES.indexOf(String(e).toUpperCase()) >= 0));
   // 30/11/2026 · «Reuniones, acuerdos y documentos» (red): solo Administración (Belén: «pasar todo a Administración»).
-  const VIS = !u ? [] : ['elnino', 'agenda', 'phr', 'estab', 'transp', 'carto', 'deriv', 'subcom', 'sc6', 'anexos', 'coe', 'fuentes', 'imp', 'starh', 'ish'].concat(esReferenteRural ? ['ficha'] : []).concat(u && (u.niveles || {})['Vulnerabilidad social'] ? ['vuln'] : []).concat(u && ((u.niveles || {})['Pacientes con necesidades especiales'] || (u.niveles || {})['Pacientes · listado con datos']) ? ['pac'] : []); // 15/11/2026 · Vulnerabilidad social: solo con permiso
+  const VIS = !u ? [] : ['elnino', 'agenda', 'phr', 'estab', 'transp', 'carto', 'deriv', 'subcom', 'sc6', 'anexos', 'coe', 'fuentes', 'imp', 'starh', 'ish'].concat(esReferenteRural ? ['ficha'] : []).concat(['vuln']) /* 30/11/2026 · Vulnerabilidad: la ven todos */.concat(u && ((u.niveles || {})['Pacientes con necesidades especiales'] || (u.niveles || {})['Pacientes · listado con datos']) ? ['pac'] : []); // 15/11/2026 · Vulnerabilidad social: solo con permiso
   const OTRO_TXT = { imp: 'Formularios PHR, en blanco o con lo cargado.' };
   // 13/11/2026 · Inicio más compacto (Belén: «más intuitiva, cómoda»): mientras el Tablero de control está en revisión va como tarjeta chica en «COEsp, documentos y apoyo».
   const CTRL_CHICO = { grupo: 'gem', t: 'Tablero de control (en revisión)', c: '#F57C00', cc: '#FFF0E0' };
