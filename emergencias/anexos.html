@@ -79,7 +79,10 @@ const UNID = [['COMÚN', 'Parte común (vale para todas las unidades)'], ['TW', 
   ['RW', 'Hospital Subzonal Santa Teresita y dependencias (Rawson)'], ['GA', 'Hospital Rural Gaiman'], ['DO', 'Hospital Rural Dolavon'], ['LP', 'Hospital Rural Las Plumas'],
   ['PI', 'Hospital Rural Paso de Indios'], ['CA', 'Hospital Rural Camarones'], ['JU', 'Puesto Sanitario 28 de Julio'], ['DA', 'Puesto Sanitario Dique Florentino Ameghino']];
 let ULT = { filas: [], admin: false, conDatos: [] }, OCUPADO = false;
+const ANEXOS_SOLO_ADMIN = true;
 function pintar(r) {
+  // 01/12/2026 · Belén: «anexos por hospital veo solo yo hasta nuevo aviso». Para volver a mostrarlos a todos, poner false (acá y en index.html).
+  if (ANEXOS_SOLO_ADMIN && !r.admin) { app.innerHTML = '<div class="aviso">Los anexos por hospital están en revisión. Por ahora no están disponibles.</div>'; return; }
   ULT = r; const filas = r.filas || [], admin = !!r.admin, con = r.conDatos || [];
   const idx = {}; filas.forEach(f => { idx[f.sec + '|' + f.unidad] = f; });
   const cab = '<tr><th class="sec">Anexo</th>' + UNID.map(u => `<th><abbr title="${E(u[1])}">${E(u[0] === 'COMÚN' ? 'Común' : u[0])}</abbr></th>`).join('') + '</tr>';
