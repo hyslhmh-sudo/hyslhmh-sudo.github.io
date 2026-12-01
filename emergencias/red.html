@@ -138,8 +138,8 @@ function pintar(nota) {
   const aviso = nota ? `<div class="aviso">${E(nota)}</div>` : '';
   if (pest === 'acc') pest = 'doc'; // 16/11/2026 · Accesos pasó a Mi perfil › Personas y accesos
   if (!adm() && !SOLO_PAC) { $('#pest').hidden = true; $('#bComentar').hidden = true; app.innerHTML = '<div class="aviso"><b>Esta sección es solo de Administración.</b> Los documentos, acuerdos y reuniones del COEsp los administra Higiene y Seguridad Laboral y se comparten en las reuniones. Las próximas reuniones aparecen en la pantalla de inicio.</div><p><a class="btn" href="index.html"><span class="ms">home</span>Volver al inicio</a></p>'; return; }
-  if ((SOLO_ADM.indexOf(pest) >= 0 && !adm()) || (pest === 'pac' && !adm() && !(D.niveles || {})['Pacientes con necesidades especiales'] && !(D.niveles || {})['Pacientes · listado con datos'])) pest = 'doc';
-  if (pest === 'pac' && !PAC && !PAC_CARGANDO && (adm() || (D.niveles || {})['Pacientes con necesidades especiales'])) cargarPac();
+  if (SOLO_ADM.indexOf(pest) >= 0 && !adm()) pest = 'doc'; // 30/11/2026 · las cantidades de pacientes las ven todos (Belén)
+  if (pest === 'pac' && !PAC && !PAC_CARGANDO) cargarPac();
   const f = { reu: vReuniones, acu: vAcuerdos, doc: vDocumentos, org: vOrganos, lug: vLugares, enl: vEnlaces, acc: vAccesos, pac: vPacientes }[pest] || vDocumentos;
   app.innerHTML = aviso + f();
 }
@@ -467,7 +467,6 @@ function imprimirListado() {
   }).catch(e => { try { w.document.body.innerHTML = '<p style="font-family:Arial,sans-serif">' + E(errTxt(e)) + '</p>'; } catch (x) { } toast(errTxt(e)); });
 }
 function vPacientes() {
-  if (!adm() && !(D.niveles || {})['Pacientes con necesidades especiales']) return bloqueLista();
   const aviso = `<div class="aviso">En pantalla, solo cantidades: no se muestran nombres, documentos, domicilios ni teléfonos. ${PAC && !PAC.admin ? 'Las cantidades de 1 a 4 se muestran «<5» para que no se pueda reconocer a nadie. ' : ''}La base completa para contactar está en el libro de cada ciudad (confidencial, compartido solo con la lista cerrada). La ubicación la georreferencia Epidemiología.</div>`;
   if (PAC_ERR) return aviso + `<div class="aviso alerta">${E(PAC_ERR)}</div>`;
   if (!PAC) return aviso + '<p class="vacio">Contando…</p>';
