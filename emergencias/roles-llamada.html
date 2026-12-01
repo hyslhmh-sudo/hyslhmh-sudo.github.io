@@ -117,6 +117,8 @@ const esCoe = n => tipoDe(n) === 'COEsp';
 const COESP = 'COEsp · parte externa';
 const espera = () => { const c = app.querySelector('.card'); if (c) { c.style.opacity = .5; c.querySelector('h2') && (c.querySelector('h2').textContent = 'Cargando…'); } };
 const TIPOS = [['Interna', 'home_work', 'Dentro del establecimiento y con el Área Programática'], ['Externa', 'public', 'Con organismos de afuera'], ['Mixta', 'sync_alt', 'Empieza afuera y activa adentro, o al revés']];
+// 01/12/2026 06:47 · Belén: todos los protocolos numerados (PRO-COM-INT 001, PRO-COM-EXT 001, PRO-COM-MIX 001…). El código lo asigna el servidor.
+const rotulo = p => p ? (p.codigo ? p.codigo + ' · ' : '') + p.nombre : cont;
 const protDe = (n, amb) => (D.protocolos || []).find(p => p.nombre === n && (!amb || p.ambito === amb)) || (D.protocolos || []).find(p => p.nombre === n);
 const listaTipo = t => (D.protocolos || []).filter(p => p.tipo === t).sort((a, b) => (b.activo - a.activo) || (a.orden - b.orden));
 const estDeProt = p => p && p.ambito === COESP ? COESP : (esCoe(est) ? S.store.get('roles.estH', 'Hospital María Humphreys') : est);
@@ -168,9 +170,10 @@ function pintar() {
     <p><b>Qué es.</b> El rol de llamada dice, para cada establecimiento y cada contingencia, <b>quién llama a quién, en qué orden, a qué número, qué hacer si no atiende y qué decir</b>. Lo que hace cada rol después de la llamada está en las tarjetas y en los planes de contingencia (no se repite acá).</p>
     <p><b>Cómo se usa.</b> Elegí el tipo de comunicación (interna, externa o mixta), después el protocolo de comunicación en la lista desplegable, el establecimiento y el turno. El paso 0 (naranja) es el primer aviso. Los datos que faltan se ven en naranja como «s/d (revisar)». En la lista desplegable, ✔ marca el protocolo completo en los dos turnos, ◐ el que tiene datos que faltan y ○ el que no está cargado.</p>
     <p><b>Modelo común y lo propio.</b> Hay un modelo por tipo de establecimiento (hospital con seguridad privada, hospital sin seguridad privada y CAPS). Si un establecimiento no tiene pasos propios para una contingencia, se muestra el modelo de su tipo. Cuando se cargan pasos propios, reemplazan al modelo solo para ese establecimiento, esa contingencia y ese turno.</p>
+    <p><b>Numeración.</b> Todos los protocolos de comunicación llevan código: PRO-COM-INT (interna), PRO-COM-EXT (externa) y PRO-COM-MIX (mixta), con su número de tres cifras. El número no se repite ni se reutiliza.</p>
     <p><b>Tipos de comunicación.</b> <b>Interna</b>: dentro del establecimiento y con el Área Programática (por ejemplo, cuando el Área Programática deriva pacientes o el hospital le pide apoyo). <b>Externa</b>: con organismos de afuera (los niveles del COEsp, parte externa). <b>Mixta</b>: empieza afuera y activa adentro, o al revés (por ejemplo, Defensa Civil activa el COE y pide la activación interna).</p>
     ${D.puede ? '<p><b>Protocolos nuevos.</b> «Nuevo protocolo de comunicación» agrega uno a la lista (nombre, tipo y si vale para hospitales y CAPS o para el COEsp). El botón «Protocolo», al lado del título, cambia el nombre o el tipo, o lo da de baja. La lista está en la hoja «ROLES · PROTOCOLOS DE COMUNICACIÓN» del libro de la app.</p>' : ''}
-    <p><b>Turnos.</b> Días hábiles de 7 a 19 h, y noche, fines de semana y feriados. Un paso marcado «Los dos turnos» vale para ambos.</p>
+    <p><b>Turnos.</b> Días hábiles de 6 a 20 h, y noche, fines de semana y feriados. Un paso marcado «Los dos turnos» vale para ambos.</p>
     <p><b>Cartel.</b> El botón de imprimir arma el cartel para pegar junto al teléfono: sin botones ni protocolos. La planilla (CSV) se abre en Google Sheets o Excel.</p>
     ${D.puede ? `<p><b>Administración (carga).</b> «Agregar paso», el lápiz para corregir y el tacho para quitar. «Copiar el modelo» crea los pasos propios del establecimiento a partir del modelo de su tipo, para completarlos. En la carga podés elegir un contacto de la ficha del establecimiento para no escribir el número dos veces. Todo cambio queda en el REGISTRO de la app. Los datos se guardan en la hoja ROLES DE LLAMADA del libro de la app.</p>` : '<p>Con tu usuario podés ver e imprimir; la carga la hace Higiene y Seguridad Laboral.</p>'}
     <p><b>Protocolos relacionados.</b> Al final de cada rol se listan los protocolos escritos que ya existen (por ejemplo, el rol de llamada ante principio de incendio del HMH), con la indicación de si valen para <b>todo el procedimiento</b> o para <b>qué pasos</b>. Se abren en Drive. Para vincular uno, se abre «Corregir» en el paso y se sube un PDF o un Word, se pega el enlace de un Doc o PDF de Drive o se elige uno ya cargado (hasta 5 por paso); «Vale para todo» lo suma a todos los pasos. No salen en el cartel.</p>
@@ -179,7 +182,7 @@ function pintar() {
   <div class="tipos no-imp" role="group" aria-label="Tipo de comunicación">${TIPOS.map(t => `<button type="button" class="t-${t[0]}" data-tipo="${t[0]}" aria-pressed="${t[0] === tipoC}"><span class="ms">${t[1]}</span>Comunicación ${t[0].toLowerCase()}<small>${E(t[2])}</small></button>`).join('')}</div>
   <div class="protsel no-imp">
     <label for="sProt">Protocolo de comunicación ${E(tipoC.toLowerCase())}</label>
-    <div class="protfila"><select id="sProt">${listaTipo(tipoC).filter(p => p.activo || D.puede).map(p => { const s = p.activo ? estadoCont(estDeProt(p), p.nombre) : ''; return `<option value="${E(p.ambito + '|' + p.nombre)}" ${p.nombre === cont && (p.ambito === COESP) === esCoe(est) ? 'selected' : ''}>${s === 'c' ? '✔ ' : s === 'p' ? '◐ ' : '○ '}${E(p.nombre)}${p.activo ? '' : ' (dado de baja)'}</option>`; }).join('') || '<option value="">Todavía no hay protocolos de este tipo</option>'}</select>
+    <div class="protfila"><select id="sProt">${listaTipo(tipoC).filter(p => p.activo || D.puede).map(p => { const s = p.activo ? estadoCont(estDeProt(p), p.nombre) : ''; return `<option value="${E(p.ambito + '|' + p.nombre)}" ${p.nombre === cont && (p.ambito === COESP) === esCoe(est) ? 'selected' : ''}>${s === 'c' ? '✔ ' : s === 'p' ? '◐ ' : '○ '}${E(rotulo(p))}${p.activo ? '' : ' (dado de baja)'}</option>`; }).join('') || '<option value="">Todavía no hay protocolos de este tipo</option>'}</select>
     ${D.puede ? '<button class="btn nuevo" type="button" id="bProtNuevo"><span class="ms">add_circle</span>Nuevo protocolo de comunicación</button>' : ''}</div>
     <div class="ref">✔ completo en los dos turnos · ◐ con datos que faltan · ○ sin cargar</div>
   </div>
@@ -188,8 +191,8 @@ function pintar() {
     <label>Turno <select id="sTur">${D.turnos.map((t, i) => `<option value="${i}" ${i === turno ? 'selected' : ''}>${E(t)}</option>`).join('')}</select></label>
   </div>
   <section class="card">
-    <div class="solo-imp"><b style="font-size:18pt">ROL DE LLAMADA · ${E(cont.toUpperCase())}</b><br>${E(est)} · ${E(D.turnos[turno])}</div>
-    <div class="no-imp"><h2>${E(cont)}${D.puede && PA ? ` <button class="btn" type="button" id="bProtEd" title="Cambiar nombre, tipo o dar de baja"><span class="ms">edit</span>Protocolo</button>` : ''}</h2>${PA ? `<div class="sub">Comunicación ${E(PA.tipo.toLowerCase())}${PA.activo ? '' : ' · <b>dado de baja</b>'}</div>` : ''}<div class="sub">${E(est)} · ${E(D.turnos[turno])} · ${origen}${R.pasos.length ? ` · ${R.pasos.length} pasos · ${sdN ? `<span class="sd">${sdN} datos en s/d</span>` : 'sin datos pendientes'}` : ''}${res && !esModelo(est) ? ` · ${res.completas} de ${res.total} contingencias completas` : ''}</div></div>
+    <div class="solo-imp"><b style="font-size:18pt">ROL DE LLAMADA · ${E(rotulo(PA).toUpperCase())}</b><br>${E(est)} · ${E(D.turnos[turno])}</div>
+    <div class="no-imp"><h2>${E(rotulo(PA))}${D.puede && PA ? ` <button class="btn" type="button" id="bProtEd" title="Cambiar nombre, tipo o dar de baja"><span class="ms">edit</span>Protocolo</button>` : ''}</h2>${PA ? `<div class="sub">Comunicación ${E(PA.tipo.toLowerCase())}${PA.activo ? '' : ' · <b>dado de baja</b>'}</div>` : ''}<div class="sub">${E(est)} · ${E(D.turnos[turno])} · ${origen}${R.pasos.length ? ` · ${R.pasos.length} pasos · ${sdN ? `<span class="sd">${sdN} datos en s/d</span>` : 'sin datos pendientes'}` : ''}${res && !esModelo(est) ? ` · ${res.completas} de ${res.total} contingencias completas` : ''}</div></div>
     ${R.pasos.length ? R.pasos.map(p => `<div class="paso"><div class="num ${+p.paso === 0 ? 'cero' : ''}">${E(p.paso)}</div><div>
       <div class="linea"><b>${val(p.llama)}</b> llama a <b>${val(p.aquien)}</b> · ${telHtml(p.numero)}${p.agendaNombre ? ` <span class="chip c-mod no-imp" title="${E(p.agendaNombre)}">de la agenda</span>` : ''}</div>
       <div class="mini">Si no atiende: ${val(p.alterno)}${p.turno === D.ambos ? '' : ` · <span class="no-imp">solo ${E(p.turno)}</span>`}</div>
@@ -223,12 +226,12 @@ function pintar() {
 // 01/12/2026 · Alta y corrección de protocolos de comunicación (solo Administración). Cambiar el nombre actualiza los pasos que lo usan.
 function protEditar(p) {
   const f = document.getElementById('fPaso'), dlg = document.getElementById('dlg');
-  f.innerHTML = `<h3>${p ? 'Corregir protocolo de comunicación' : 'Nuevo protocolo de comunicación'}</h3>
+  f.innerHTML = `<h3>${p ? 'Corregir ' + E(p.codigo || 'protocolo de comunicación') : 'Nuevo protocolo de comunicación'}</h3>
     <label>Nombre<input name="nombre" required maxlength="200" value="${E(p ? p.nombre : '')}" placeholder="El Área Programática deriva pacientes"></label>
     <div class="dos"><label>Tipo<select name="tipo">${(D.tipos || ['Interna', 'Externa', 'Mixta']).map(t => `<option ${t === (p ? p.tipo : tipoC) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
     <label>Vale para<select name="ambito" ${p ? 'disabled' : ''}><option value="Establecimientos" ${p && p.ambito === COESP ? '' : 'selected'}>Hospitales y CAPS</option><option value="${E(COESP)}" ${p && p.ambito === COESP ? 'selected' : ''}>${E(COESP)}</option></select></label></div>
     ${p ? `<label>Estado<select name="estado"><option ${p.activo ? 'selected' : ''}>Activo</option><option value="Baja" ${p.activo ? '' : 'selected'}>Dado de baja (deja de aparecer; los pasos se conservan)</option></select></label>` : ''}
-    <p class="sub">${p ? 'Si cambiás el nombre, los pasos ya cargados pasan al nombre nuevo.' : 'Después de guardarlo, elegilo en la lista y cargá sus pasos.'} También se corrige en la hoja «ROLES · PROTOCOLOS DE COMUNICACIÓN».</p>
+    <p class="sub">${p ? 'Si cambiás el nombre, los pasos ya cargados pasan al nombre nuevo. Si cambiás el tipo, recibe el número siguiente del tipo nuevo.' : 'El código (PRO-COM-INT, PRO-COM-EXT o PRO-COM-MIX y su número) se asigna solo. Después de guardarlo, elegilo en la lista y cargá sus pasos.'} También se corrige en la hoja «ROLES · PROTOCOLOS DE COMUNICACIÓN».</p>
     <div class="msg" id="fMsg"></div>
     <div class="pie-f"><button class="btn" type="button" id="fCan">Cancelar</button><button class="btn pri" type="submit">Guardar</button></div>`;
   document.getElementById('fCan').onclick = () => dlg.close();
@@ -237,7 +240,7 @@ function protEditar(p) {
     const d = { id: p ? p.id : '', nombre: f.elements.nombre.value.trim(), tipo: f.elements.tipo.value, ambito: p ? p.ambito : f.elements.ambito.value, estado: f.elements.estado ? f.elements.estado.value : 'Activo' };
     try { const r = await S.api('roles_comunicacion_guardar', { protocolo: d }); if (!r || !r.ok) throw r;
       dlg.close(); tipoC = d.tipo; cont = d.nombre; if (d.ambito === COESP) est = COESP; else if (esCoe(est)) est = S.store.get('roles.estH', 'Hospital María Humphreys');
-      await cargar(); msg('Guardado ✓' + (r.pasos ? ' · ' + r.pasos + ' pasos pasaron al nombre nuevo' : '')); }
+      await cargar(); msg('Guardado ✓' + (r.codigo ? ' · ' + r.codigo : '') + (r.pasos ? ' · ' + r.pasos + ' pasos pasaron al nombre nuevo' : '')); }
     catch (e) { fm.textContent = 'No se pudo guardar: ' + ((e && (e.error || e.message)) || 'sin conexión'); fm.className = 'msg mal'; b.disabled = false; }
   };
   dlg.showModal();
@@ -346,10 +349,11 @@ async function copiarModelo(pasos) {
 }
 function csv(pasos) {
   const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
-  const cab = ['Establecimiento', 'Contingencia', 'Turno', 'Paso', 'Quién llama', 'A quién llama', 'Número o interno', 'Si no atiende', 'Qué decir', 'Protocolos relacionados', 'Estado', 'Observaciones'];
-  const filas = pasos.map(p => [est, cont, p.turno, p.paso, p.llama, p.aquien, p.numero, p.alterno, p.decir, (p.prot || []).map(x => x.nombre).join(' · '), p.estado, p.obs]);
+  const PC = protDe(cont, esCoe(est) ? COESP : 'Establecimientos');
+  const cab = ['Establecimiento', 'Código', 'Protocolo de comunicación', 'Turno', 'Paso', 'Quién llama', 'A quién llama', 'Número o interno', 'Si no atiende', 'Qué decir', 'Protocolos relacionados', 'Estado', 'Observaciones'];
+  const filas = pasos.map(p => [est, PC && PC.codigo || '', cont, p.turno, p.paso, p.llama, p.aquien, p.numero, p.alterno, p.decir, (p.prot || []).map(x => x.nombre).join(' · '), p.estado, p.obs]);
   const blob = new Blob(['﻿' + [cab].concat(filas).map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ('Rol de llamada · ' + est + ' · ' + cont + '.csv').replace(/[\\/:*?"<>|]/g, '-'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ('Rol de llamada · ' + est + ' · ' + rotulo(PC) + '.csv').replace(/[\\/:*?"<>|]/g, '-'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 cargar();
 })();
