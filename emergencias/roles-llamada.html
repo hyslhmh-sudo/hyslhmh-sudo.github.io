@@ -189,7 +189,7 @@ function pintar() {
     <p><b>Turnos.</b> Días hábiles de 6 a 20 h, y noche, fines de semana y feriados. Un paso marcado «Los dos turnos» vale para ambos.</p>
     <p><b>Cartel.</b> El botón de imprimir arma el cartel para pegar junto al teléfono: sin botones ni protocolos. La planilla (CSV) se abre en Google Sheets o Excel.</p>
     ${D.puede ? `<p><b>Administración (carga).</b> «Agregar paso», el lápiz para corregir y el tacho para quitar. «Copiar el modelo» crea los pasos propios del establecimiento a partir del modelo de su tipo, para completarlos. En la carga podés elegir un contacto de la ficha del establecimiento para no escribir el número dos veces. Todo cambio queda en el REGISTRO de la app. Los datos se guardan en la hoja ROLES DE LLAMADA del libro de la app.</p>` : '<p>Con tu usuario podés ver e imprimir; la carga la hace Higiene y Seguridad Laboral.</p>'}
-    <p><b>Protocolos relacionados.</b> Al final de cada rol se listan los protocolos escritos que ya existen (por ejemplo, el rol de llamada ante principio de incendio del HMH), con la indicación de si valen para <b>todo el procedimiento</b> o para <b>qué pasos</b>. Se abren en Drive. Para vincular uno, se abre «Corregir» en el paso y se sube un PDF o un Word, se pega el enlace de un Doc o PDF de Drive o se elige uno ya cargado (hasta 5 por paso); «Vale para todo» lo suma a todos los pasos. No salen en el cartel.</p>
+    <p><b>Protocolos relacionados.</b> Al final de cada rol se listan los protocolos escritos que ya existen (por ejemplo, el rol de llamada ante principio de incendio del HMH), con la indicación de si valen para <b>todo el procedimiento</b> o para <b>qué pasos</b>. Se abren en Drive. Para vincular uno, se abre «Corregir» en el paso y se sube un PDF o un Word, se pega el enlace de un Doc o PDF de Drive o se elige uno ya cargado (hasta 5 por paso); «Agregar documento» carga uno nuevo (o uno ya cargado) y deja elegir si vale para todo el procedimiento o para pasos determinados; funciona aunque el protocolo todavía no tenga pasos. «Vale para todo» pasa un documento de un paso a todo el procedimiento y «Quitar» lo saca del protocolo (el archivo sigue en Drive). No salen en el cartel.</p>
     <p><b>Fundamento.</b> LEY: Dto. 351/79, cap. 18 (protección contra incendios; artículo exacto s/d, revisar). MEJORA / buena práctica: OPS 2023, plan hospitalario de respuesta (activación y comunicación); Vítolo 2026.</p>
   </details>
   <div class="filtros no-imp">
@@ -235,6 +235,8 @@ function pintar() {
   const bn = document.getElementById('bNuevo'); if (bn) bn.onclick = () => editar(null);
   const bc = document.getElementById('bCopiar'); if (bc) bc.onclick = () => copiarModelo(R.pasos);
   app.querySelectorAll('[data-ptodo]').forEach(b => b.onclick = () => protTodo(R, +b.dataset.ptodo));
+  app.querySelectorAll('[data-pdq]').forEach(b => b.onclick = () => docQuitar(+b.dataset.pdq));
+  const bdn = document.getElementById('bDocNuevo'); if (bdn) bdn.onclick = () => docAgregar(R);
   const bv = document.getElementById('bCsv'); if (bv) bv.onclick = () => csv(R.pasos);
 }
 // 01/12/2026 · Alta y corrección de protocolos de comunicación (solo Administración). Cambiar el nombre actualiza los pasos que lo usan.
@@ -265,25 +267,84 @@ function protAgrupar(pasos) {
   const m = {}; pasos.forEach(p => (p.prot || []).forEach(x => { if (!x || !x.url) return; (m[x.url] = m[x.url] || { nombre: x.nombre, url: x.url, pasos: [] }).pasos.push(p); }));
   return Object.values(m).map(g => Object.assign(g, { todo: g.pasos.length === pasos.length }));
 }
+// 01/12/2026 07:02 · Belén: «Agregar documento» aunque el protocolo no tenga pasos. Los que valen para todo el procedimiento se guardan
+// por establecimiento y protocolo (hoja «ROLES · DOCUMENTOS POR PROTOCOLO»); los de pasos sueltos, en cada paso.
+const docsTodo = () => ((D.docs || {})[cont] || []);
 function protRel(R) {
-  const G = protAgrupar(R.pasos); if (!G.length) return '';
-  const ed = D.puede && (R.origen !== 'modelo' || esModelo(est));
+  const T = docsTodo(), urlsT = T.map(x => x.url), G = protAgrupar(R.pasos).filter(g => urlsT.indexOf(g.url) < 0);
+  const ed = D.puede;
+  if (!G.length && !T.length && !ed) return '';
   const nums = g => [...new Set(g.pasos.map(p => p.paso))].sort((a, b) => (+a || 0) - (+b || 0));
-  return `<div class="protrel no-imp"><h3><span class="ms">description</span>Protocolos relacionados</h3>${G.map((g, i) => `<div class="pr">
-    <a href="${E(g.url)}" target="_blank" rel="noopener">${E(g.nombre)}</a>
+  return `<div class="protrel no-imp"><h3><span class="ms">description</span>Protocolos relacionados</h3>
+    ${T.map((x, i) => `<div class="pr"><a href="${E(x.url)}" target="_blank" rel="noopener">${E(x.nombre)}</a><span class="chip c-prop">Todo el procedimiento</span>${ed ? `<button class="btn" type="button" data-pdq="${i}" title="Quitar este documento del protocolo"><span class="ms">close</span>Quitar</button>` : ''}</div>`).join('')}
+    ${G.map((g, i) => `<div class="pr"><a href="${E(g.url)}" target="_blank" rel="noopener">${E(g.nombre)}</a>
     <span class="chip ${g.todo ? 'c-prop' : 'c-mod'}">${g.todo ? 'Todo el procedimiento' : (nums(g).length === 1 ? 'Paso ' : 'Pasos ') + nums(g).join(', ')}</span>
-    ${ed && !g.todo ? `<button class="btn" type="button" data-ptodo="${i}" title="Lo agrega a todos los pasos de esta contingencia y este turno"><span class="ms">done_all</span>Vale para todo</button>` : ''}</div>`).join('')}
-    ${ed ? '<p class="mini">Para vincular un protocolo a uno o más pasos, abrí «Corregir» en el paso. «Vale para todo» lo suma a todos los pasos.</p>' : ''}</div>`;
+    ${ed && !g.todo ? `<button class="btn" type="button" data-ptodo="${i}" title="Pasa a valer para todo el procedimiento"><span class="ms">done_all</span>Vale para todo</button>` : ''}</div>`).join('')}
+    ${!G.length && !T.length ? '<p class="mini">Todavía no hay documentos relacionados.</p>' : ''}
+    ${ed ? '<div class="acc" style="margin-top:8px"><button class="btn nuevo" type="button" id="bDocNuevo"><span class="ms">note_add</span>Agregar documento</button></div><p class="mini">Elegís si vale para todo el procedimiento o para pasos determinados. También funciona si el protocolo todavía no tiene pasos.</p>' : ''}</div>`;
 }
+async function docsGuardar(L) { const r = await S.api('roles_docs_guardar', { est: est, cont: cont, docs: L }); if (!r || !r.ok) throw r; return r; }
 async function protTodo(R, i) {
-  const g = protAgrupar(R.pasos)[i]; if (!g) return; msg('Aplicando «' + g.nombre + '» a todos los pasos…');
-  try { for (const p of R.pasos) { if ((p.prot || []).some(x => x.url === g.url)) continue; if ((p.prot || []).length >= 5) throw { error: 'el paso ' + p.paso + ' ya tiene 5 protocolos' };
-      await guardar(Object.assign({}, p, p.alternoDeAgenda ? { alterno: '' } : {}, { prot: (p.prot || []).concat([{ nombre: g.nombre, url: g.url }]) })); }
-    await cargar(); msg('Listo ✓: vale para todo el procedimiento.'); }
-  catch (e) { msg('No se pudo aplicar: ' + ((e && (e.error || e.message)) || 'sin conexión'), true); await cargar(); }
+  const urlsT = docsTodo().map(x => x.url), g = protAgrupar(R.pasos).filter(x => urlsT.indexOf(x.url) < 0)[i]; if (!g) return; msg('Aplicando «' + g.nombre + '» a todo el procedimiento…');
+  try { await docsGuardar(docsTodo().concat([{ nombre: g.nombre, url: g.url }])); await cargar(); msg('Listo ✓: vale para todo el procedimiento.'); }
+  catch (e) { msg('No se pudo aplicar: ' + ((e && (e.error || e.message)) || 'sin conexión'), true); }
+}
+async function docQuitar(i) {
+  const L = docsTodo().slice(), x = L[i]; if (!x || !confirm('¿Quitar «' + x.nombre + '» de este protocolo? El archivo sigue en Drive.')) return;
+  L.splice(i, 1); msg('Quitando…');
+  try { await docsGuardar(L); await cargar(); msg('Documento quitado ✓'); } catch (e) { msg('No se pudo quitar: ' + ((e && (e.error || e.message)) || 'sin conexión'), true); }
+}
+function docAgregar(R) {
+  const f = document.getElementById('fPaso'), dlg = document.getElementById('dlg');
+  const pasosEd = (R.origen !== 'modelo' || esModelo(est)) ? R.pasos : [];
+  let doc = null;
+  f.innerHTML = `<h3>Agregar documento</h3><div class="sub">${E(rotulo(protDe(cont, esCoe(est) ? COESP : 'Establecimientos')))} · ${E(est)}</div>
+    <fieldset class="protf"><legend>Documento</legend><div id="docSel" class="mini">Todavía no elegiste el documento.</div>
+      <label>Subir PDF o Word<input type="file" id="protF" accept="application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+      <div class="dos"><label>O pegar el enlace de Drive (Doc o PDF)<input id="protU" placeholder="https://docs.google.com/… o https://drive.google.com/…"></label>
+      <label>Nombre del documento<input id="protN" placeholder="Protocolo de información a familiares · HMH"></label></div>
+      <button class="btn" type="button" id="protA"><span class="ms">link</span>Usar este enlace</button>
+      ${protTodos().length ? `<label>O elegir uno ya cargado<select id="protS"><option value="">—</option>${protTodos().map((x, i) => `<option value="${i}">${E(x.nombre)}</option>`).join('')}</select></label>` : ''}
+      <div class="msg" id="protM"></div></fieldset>
+    <fieldset class="protf"><legend>Vale para</legend>
+      <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="alc" value="todo" checked> Todo el procedimiento (los dos turnos)</label>
+      ${pasosEd.length ? `<label style="display:flex;gap:6px;align-items:center"><input type="radio" name="alc" value="pasos"> Pasos determinados (turno ${E(D.turnos[turno])}):</label>
+      <div id="docPasos" style="display:flex;flex-wrap:wrap;gap:4px 12px;padding-left:22px">${pasosEd.map(p => `<label style="display:flex;gap:4px;align-items:center;font-weight:600"><input type="checkbox" value="${E(p.id)}" disabled> Paso ${E(p.paso)}</label>`).join('')}</div>` : '<p class="mini">Este protocolo todavía no tiene pasos propios: el documento vale para todo el procedimiento.</p>'}
+    </fieldset>
+    <div class="msg" id="fMsg"></div>
+    <div class="pie-f"><button class="btn" type="button" id="fCan">Cancelar</button><button class="btn pri" type="submit">Guardar</button></div>`;
+  const pm = t => { document.getElementById('protM').textContent = t || ''; };
+  const elegir = x => { doc = x; document.getElementById('docSel').innerHTML = `Documento: <a href="${E(x.url)}" target="_blank" rel="noopener"><b>${E(x.nombre)}</b></a>`; pm(''); };
+  f.querySelectorAll('[name=alc]').forEach(r => r.onchange = () => f.querySelectorAll('#docPasos input').forEach(c => c.disabled = f.elements.alc.value !== 'pasos'));
+  document.getElementById('protA').onclick = () => { const u = document.getElementById('protU').value.trim(), n = document.getElementById('protN').value.trim();
+    if (!/^https:\/\/(docs|drive)\.google\.com\//i.test(u)) { pm('Pegá un enlace de Google Drive o Docs (empieza con https://docs.google.com o https://drive.google.com).'); return; }
+    elegir({ nombre: n || 'Documento', url: u }); };
+  const ps = document.getElementById('protS'); if (ps) ps.onchange = () => { const x = protTodos()[+ps.value]; if (x) elegir({ nombre: x.nombre, url: x.url }); };
+  document.getElementById('protF').onchange = async ev => { const fi = ev.target.files[0]; ev.target.value = ''; if (!fi) return;
+    if (fi.size > 20 * 1048576) { pm('El archivo supera 20 MB.'); return; }
+    pm('Subiendo «' + fi.name + '»…');
+    try { const datos = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = mal; r.readAsDataURL(fi); });
+      const r = await S.api('roles_protocolo_subir', { archivo: { nombre: fi.name, tipo: fi.type || (/\.docx$/i.test(fi.name) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : /\.doc$/i.test(fi.name) ? 'application/msword' : 'application/pdf'), datos: datos } }, 180000);
+      if (!r || !r.ok) throw r; elegir({ nombre: r.nombre, url: r.url }); pm('Subido ✓. Elegí para qué vale y tocá «Guardar».'); }
+    catch (e) { pm('No se pudo subir: ' + ((e && (e.error || e.message)) || 'sin conexión')); } };
+  document.getElementById('fCan').onclick = () => dlg.close();
+  f.onsubmit = async ev => {
+    ev.preventDefault(); const fm = document.getElementById('fMsg');
+    if (!doc) { fm.textContent = 'Primero elegí el documento (subirlo, pegar el enlace o elegir uno ya cargado).'; fm.className = 'msg mal'; return; }
+    const alc = f.elements.alc ? f.elements.alc.value : 'todo', ids = [...f.querySelectorAll('#docPasos input:checked')].map(c => c.value);
+    if (alc === 'pasos' && !ids.length) { fm.textContent = 'Marcá al menos un paso.'; fm.className = 'msg mal'; return; }
+    const b = f.querySelector('[type=submit]'); b.disabled = true; fm.textContent = 'Guardando…'; fm.className = 'msg';
+    try {
+      if (alc === 'todo') { if (!docsTodo().some(x => x.url === doc.url)) await docsGuardar(docsTodo().concat([doc])); }
+      else for (const id of ids) { const p = D.filas.find(x => x.id === id); if (!p || (p.prot || []).some(x => x.url === doc.url)) continue; if ((p.prot || []).length >= 5) throw { error: 'el paso ' + p.paso + ' ya tiene 5 documentos' };
+        await guardar(Object.assign({}, p, p.alternoDeAgenda ? { alterno: '' } : {}, { prot: (p.prot || []).concat([doc]) })); }
+      dlg.close(); await cargar(); msg('Documento agregado ✓');
+    } catch (e) { fm.textContent = 'No se pudo guardar: ' + ((e && (e.error || e.message)) || 'sin conexión'); fm.className = 'msg mal'; b.disabled = false; }
+  };
+  dlg.showModal();
 }
 // Protocolos ya cargados en cualquier paso (para reutilizarlos sin subirlos de nuevo).
-const protTodos = () => { const vis = {}; (D.filas || []).forEach(f => (f.prot || []).forEach(x => { if (x && x.url && !vis[x.url]) vis[x.url] = { nombre: x.nombre, url: x.url }; })); return Object.values(vis).sort((a, b) => a.nombre.localeCompare(b.nombre)); };
+const protTodos = () => { const vis = {}; (D.filas || []).forEach(f => (f.prot || []).forEach(x => { if (x && x.url && !vis[x.url]) vis[x.url] = { nombre: x.nombre, url: x.url }; })); Object.values(D.docs || {}).forEach(L => (L || []).forEach(x => { if (x && x.url && !vis[x.url]) vis[x.url] = { nombre: x.nombre, url: x.url }; })); return Object.values(vis).sort((a, b) => a.nombre.localeCompare(b.nombre)); };
 const msg = (t, mal) => { const m = document.getElementById('msg'); if (m) { m.textContent = t; m.className = 'msg' + (mal ? ' mal' : ''); } };
 async function guardar(fila) { const r = await S.api('roles_guardar', { fila: fila }); if (!r || !r.ok) throw r; return r; }
 function editar(p) {
