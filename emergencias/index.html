@@ -75,8 +75,8 @@ body{background:#F5F7FB}
 .barra .sesion button{background:#fff;color:#172B4D;border:1px solid #fff;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .barra .sesion button:hover{background:#E8EEFF}
 /* 30/11/2026 · Botón «Manual de usuario» (Belén: «se ve, pero ni se nota»): mismo formato de píldora que «Instalar la app», con borde y ícono en color. */
-#btnManual{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0D313F;border:2px solid #5894A7;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap}
-#btnManual .ms{font-size:19px;color:#1689B8}
+#btnNovedades,#btnManual{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0D313F;border:2px solid #5894A7;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap}
+#btnNovedades .ms,#btnManual .ms{font-size:19px;color:#1689B8}#btnNovedades{cursor:pointer;margin-right:6px}
 #btnManual:hover{background:#E6F4FA}
 .barra .sst a{background:rgba(10,20,40,.78);border-color:rgba(255,255,255,.7);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 /* 13/11/2026 22:05 (Belén): el botón del mapa va al borde inferior izquierdo de la banda, para no tapar la zona de interés (derecha). */
@@ -285,6 +285,12 @@ dialog#dlgDatos[open]{display:flex;flex-direction:column;max-height:92vh;max-hei
 #dlgDatos .pf-cab,#dlgDatos .md-pie{flex:0 0 auto}
 #dlgDatos .md-pie{flex-wrap:wrap;padding:10px 16px}
 #dlgDatos .md-pie .est{flex:1 1 100%;min-width:0;order:-1}
+/* 01/12/2026 · Novedades (aviso único) */
+dialog#dlgNov{border:0;border-radius:18px;padding:0;width:min(640px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(23,43,77,.35)}
+dialog#dlgNov::backdrop{background:rgba(23,43,77,.5)}
+dialog#dlgNov[open]{display:flex;flex-direction:column;max-height:90dvh}
+#dlgNov .pf-cuerpo{flex:1 1 auto;min-height:0;overflow:auto;font-size:15px;line-height:1.45}
+#dlgNov .md-pie{display:flex;justify-content:flex-end;padding:10px 16px}
 #dlgDatos .md-pie .est:empty{display:none}
 @media (max-width:560px){#dlgDatos .pf-cab{padding:12px 16px}#dlgDatos .pf-cab small{display:block;line-height:1.3}}
 .md-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
@@ -436,11 +442,16 @@ dialog#dlgDatos[open]{display:flex;flex-direction:column;max-height:92vh;max-hei
 <body>
 <header class="barra"><div class="barra-in">
   <h1>Preparación y Respuesta a Emergencias y desastres<small>Comité de crisis El Niño</small></h1>
-  <div class="sesion oculto" id="sesion"><span id="quien"></span><button id="btnInstalar" class="oculto" type="button" title="Instalar la app COESP en este equipo"><span class="ms" style="font-size:17px;vertical-align:-3px">install_mobile</span> Instalar la app</button><a id="btnManual" href="manual.html" title="Manual de usuario de tu perfil (para leer, descargar o imprimir)"><span class="ms">menu_book</span> Manual de usuario</a><button id="btnSalir">Salir</button></div>
+  <div class="sesion oculto" id="sesion"><span id="quien"></span><button id="btnInstalar" class="oculto" type="button" title="Instalar la app COESP en este equipo"><span class="ms" style="font-size:17px;vertical-align:-3px">install_mobile</span> Instalar la app</button><button id="btnNovedades" type="button" title="Volver a leer las novedades de la app"><span class="ms" style="font-size:17px;vertical-align:-3px">campaign</span> Novedades</button><a id="btnManual" href="manual.html" title="Manual de usuario de tu perfil (para leer, descargar o imprimir)"><span class="ms">menu_book</span> Manual de usuario</a><button id="btnSalir">Salir</button></div>
 </div><div class="sst"><a href="https://earth.nullschool.net/#current/ocean/surface/currents/overlay=sea_surface_temp_anomaly/orthographic=-67.32,-42.53,2855" target="_blank" rel="noopener" title="Imagen: earth.nullschool.net (captura del 13/11/2026). Abre el mapa en tiempo real."><span class="ms">waves</span><span class="largo">Corrientes y anomalía de temperatura del mar ·&nbsp;</span>Ver en tiempo real</a></div></header>
 <dialog id="dlgInstalar" aria-label="Instalar la app">
   <div class="pf-cab"><span class="ms">install_mobile</span><span><b>Instalar la app COESP</b><small>Queda con su ícono en la pantalla y se abre sin la barra del navegador</small></span><button type="button" id="inCerrar" aria-label="Cerrar"><span class="ms">close</span></button></div>
   <div class="pf-cuerpo" id="inCuerpo"></div>
+</dialog>
+<dialog id="dlgNov" aria-label="Novedades de la app">
+  <div class="pf-cab"><span class="ms">campaign</span><span><b>Novedades de la app</b><small>Ahora se organiza por subcomisiones</small></span><button type="button" id="novCerrar" aria-label="Cerrar"><span class="ms">close</span></button></div>
+  <div class="pf-cuerpo" id="novCuerpo"></div>
+  <div class="md-pie"><span class="est"></span><button type="button" class="btn" id="novOk">Entendido</button></div>
 </dialog>
 <dialog id="dlgPerfil" aria-label="Mi perfil">
   <div class="pf-cab"><span class="ms">account_circle</span><span><b id="pfNombre"></b><small id="pfRol"></small></span><button type="button" id="pfCerrar" aria-label="Cerrar"><span class="ms">close</span></button></div>
@@ -887,6 +898,7 @@ function pintar() {
   // 21/11/2026 · Roles de llamada: se pregunta al servidor si este usuario la ve; si cambia, se vuelve a pintar el inicio. En «Ver como», nunca.
   if (!(S.sesion.enVista && S.sesion.enVista()) && u && !u.vistaDe && !S.DEMO) S.api('roles_acceso', {}).then(r => { const q = r && r.ok ? (r.quien || '') : ''; if (q !== S.store.get('roles.quien', '')) { S.store.set('roles.quien', q); pintar(); } }).catch(() => {});
   rutasDc(u); // 14/11/2026 · estado de rutas (Defensa Civil Chubut) para todos los que ingresan
+  novedades(u, false); // 01/12/2026 · aviso único de novedades (una vez por persona; lo anota el servidor)
   boletines(u); // después del control de «Habilitado desde»: quien todavía no está habilitado no los ve
   // 13/11/2026 · Orden por urgencia: Respuesta → COEsp, documentos y apoyo → Relevamientos → Seguimiento. Arriba, lo último que usó en este equipo.
   const rec = recientes().map(k => MV.find(m => m.k === k)).filter(m => m && g(m.grupo).indexOf(m) >= 0 && !cerr(m)).slice(0, 3);
@@ -931,6 +943,65 @@ $('#fIng').addEventListener('submit', async ev => {
   catch (e) { m.textContent = (e && (e.error || e.message)) || 'No se pudo ingresar.'; m.classList.remove('oculto'); }
   finally { b.disabled = false; }
 });
+/* 01/12/2026 08:15 · AVISO ÚNICO DE NOVEDADES (Belén: «mensaje único para todos los que abran la app, de una sola visualización, que explique
+ * las modificaciones en función de las comisiones de trabajo […] personalizado, que le diga a cada uno qué cambió para él»).
+ * Una vez por persona (08:26: «por persona»): el servidor anota quién lo vio en la hoja AVISOS · LEÍDOS (acciones aviso_estado y aviso_leido).
+ * Se vuelve a leer con el botón «Novedades» de la barra (08:26: «sí», en la Ayuda). A Administración no se le abre solo.
+ * Para un aviso nuevo: cambiar NOV_ID y los textos. */
+const NOV_ID = 'NOV-2026-12-01';
+const NOV_SC = {
+  'SC-01': ['Subcomisión 1 · Evaluación de riesgos', 'Acá están STAR-H, ISH, PHR y Formularios para imprimir. Podés comentar en el STAR-H.'],
+  'SC-02': ['Subcomisión 2 · Derivaciones y traslados', 'Derivaciones y albergues y Transportes y distancias, con una pestaña nueva: «Rutas de traslado de emergencia», con mapas. Las rutas son una propuesta en revisión: las indican Defensa Civil y Seguridad.'],
+  'SC-03': ['Subcomisión 3 · Población con necesidades especiales', 'La carga de pacientes es tarea de esta subcomisión. Todos ven las cantidades por ciudad y barrio; el listado con datos lo ven solo los designados, y quien tiene carga abre el libro de su ciudad.'],
+  'SC-04': ['Subcomisión 4 · Comunicación', 'La Agenda telefónica. Los protocolos de comunicación (Roles de llamada) están en preparación.'],
+  'SC-05': ['Subcomisión 5 · Información, territorio y recursos', 'Establecimientos, Cartografía y Vulnerabilidad social por barrio.'],
+  'SC-06': ['Subcomisión 6 · Monitoreo epidemiológico', 'La tarjeta de la subcomisión, con su mandato, sus integrantes y sus tareas.']
+};
+function novedadesHtml(u, mias) {
+  const nom = String(u.nombre || '').trim();
+  const bloques = mias.map(x => { const d = NOV_SC[x.sc]; if (!d) return ''; return `<li><b>${E(d[0])}</b>${x.funcion ? ` (sos ${E(String(x.funcion).toLowerCase())})` : ''}: ${E(d[1])}</li>`; }).join('');
+  const jefe = mias.find(x => /coordinador|suplente/i.test(x.funcion || ''));
+  return `<p>Hola${nom ? ', ' + E(nom) : ''}.</p>
+    <p>La app cambió para acompañar el trabajo del COEsp por subcomisiones. El inicio ahora se ordena por subcomisión, cada una con su color, y arriba sigue «Evolución del evento · El Niño».</p>
+    <h4 class="sec-t" style="margin:12px 0 4px">Qué cambió para vos</h4>
+    ${bloques ? `<ul style="margin:4px 0 8px;padding-left:20px;line-height:1.45">${bloques}</ul>` : '<p>Todavía no figurás en ninguna subcomisión.</p>'}
+    ${jefe ? `<p>Como ${E(String(jefe.funcion).toLowerCase())}, en «Subcomisiones de trabajo» seguís el avance de las tareas y los comentarios de tu subcomisión.</p>` : ''}
+    <h4 class="sec-t" style="margin:12px 0 4px">Para todos</h4>
+    <ul style="margin:4px 0 8px;padding-left:20px;line-height:1.45">
+      <li>Ahora ves todas las tarjetas de la app. Las que tienen candado no están habilitadas para tu acceso.</li>
+      <li>Tarjeta nueva «Subcomisiones de trabajo»: mandato, integrantes y tareas de cada subcomisión. En las tuyas podés dejar comentarios.</li>
+      <li>Las cantidades de pacientes con necesidades especiales, por ciudad y barrio, las ven todos, sin datos personales.</li>
+    </ul>
+    <p class="pf-nota">Este mensaje aparece una sola vez. Lo podés volver a leer con el botón «Novedades», arriba.</p>`;
+}
+async function novedades(u, aMano) {
+  if (!u || S.DEMO) return;
+  const vista = !!(S.sesion.enVista && S.sesion.enVista()) || !!u.vistaDe;
+  const admin = u.rol === 'Administración' && !vista;
+  try {
+    if (!aMano) { if (admin) return; const k = 'nov.' + NOV_ID + '.' + (u.persona || u.nombre); if (!vista && S.store.get(k, false)) return;
+      const r = await S.api('aviso_estado', { aviso: NOV_ID }); if (!r || !r.ok) return; if (r.leido) { if (!vista) S.store.set(k, true); return; } }
+    let mias = [];
+    try { const c = await S.api('subcom_catalogo', {}); if (c && c.ok) {
+      const L = c.integrantes || [];
+      mias = admin ? Object.keys(NOV_SC).map(sc => ({ sc: sc, funcion: '' })) : L.filter(i => (u.persona && i.persona === u.persona) || sinTilde(i.nombre) === sinTilde(u.nombre));
+      const vistos = {}; mias = mias.filter(x => !vistos[x.sc] && (vistos[x.sc] = 1)).sort((a, b) => a.sc < b.sc ? -1 : 1);
+    } } catch (e) {}
+    $('#novCuerpo').innerHTML = (admin ? '<p class="pf-nota"><b>Vista de Administración:</b> cada persona ve solo los bloques de sus subcomisiones y su función. Para ver el de alguien, usá «Ver como».</p>' : '') + novedadesHtml(u, mias);
+    const dl = $('#dlgNov'); if (!dl.open) { if (dl.showModal) dl.showModal(); else dl.setAttribute('open', ''); }
+    dl.dataset.anotar = (!aMano && !vista) ? '1' : '';
+    dl.dataset.k = 'nov.' + NOV_ID + '.' + (u.persona || u.nombre);
+  } catch (e) {}
+}
+function novCerrar() {
+  const dl = $('#dlgNov');
+  if (dl.dataset.anotar === '1') { S.store.set(dl.dataset.k, true); S.api('aviso_leido', { aviso: NOV_ID }).catch(() => {}); dl.dataset.anotar = ''; }
+  if (dl.close) dl.close(); else dl.removeAttribute('open');
+}
+$('#novOk').addEventListener('click', novCerrar);
+$('#novCerrar').addEventListener('click', novCerrar);
+$('#dlgNov').addEventListener('cancel', ev => { ev.preventDefault(); novCerrar(); });
+$('#btnNovedades').addEventListener('click', () => novedades(S.sesion.usuario(), true));
 // 01/12/2026 · Tarjeta con candado: no abre; avisa cómo pedir el acceso.
 function avisoCandado(t) {
   const roles = t && t.dataset.k === 'roles';
