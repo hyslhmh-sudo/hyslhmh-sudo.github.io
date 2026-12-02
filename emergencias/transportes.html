@@ -217,6 +217,7 @@ function tarjetaMedio(m) {
   const escs = String(m.escenarios || '').split(';').map(s => s.trim()).filter(s => s && !vacio(s));
   return `<div class="card"><h3>${E(m.organismo_nombre || nombreDe(m.organismo) || m.organismo)}</h3>
     <div class="sub">${E(m.id)} · ${val(m.tipo)} · ${val(m.vehiculo)}</div>
+    <div style="margin:4px 0"><span class="chip esc" style="font-weight:800">${vacio(m.operacion) ? 'Operación: ' + SD : E(m.operacion)}</span></div>
     ${vacio(m.marca) && vacio(m.patente) && vacio(m.estado) ? '' : `<div style="margin:4px 0"><b>${vacio(m.marca) ? '' : E(m.marca)}</b>${vacio(m.patente) ? '' : ' · ' + E(m.patente)}${vacio(m.anio) ? '' : ' · ' + E(m.anio)} ${chipVeh(m.estado)}</div>`}
     <dl><dt>Cantidad</dt><dd>${val(m.cantidad)}</dd><dt>Camilla / sentados</dt><dd>${val(m.camilla)} / ${val(m.sentados)}</dd>
     <dt>Equipamiento</dt><dd>${val(m.equipamiento)}</dd><dt>Disponible 24 h</dt><dd>${val(m.h24)}</dd>
@@ -230,9 +231,14 @@ function tarjetaMedio(m) {
 // 15/11/2026 06:54 (Belén: «yo y referentes cargaríamos»): Administración carga y corrige todos; un referente agrega y corrige los que cargó él.
 const C = () => (D && D.carga) || {};
 const puedeCorregir = m => !!(C().puede && (C().admin || (String(m.por || '').trim() && String(m.por).trim() === String(C().yo || '').trim())));
-const L_TIPO = ['Ambulancia privada', 'Fuerza de seguridad', 'Fuerzas Armadas', 'Bomberos', 'Municipio', 'Provincia', 'ONG o voluntariado', 'Medio aéreo', 'Otro'];
+const L_TIPO = ['Ambulancia pública', 'Ambulancia privada', 'Fuerza de seguridad', 'Fuerzas Armadas', 'Bomberos', 'Municipio', 'Provincia', 'ONG o voluntariado', 'Medio aéreo', 'Otro'];
 const L_EQUIPO = ['Sin equipamiento sanitario', 'Traslado simple', 'Soporte básico', 'Soporte avanzado', 'Neonatal (incubadora)', SD];
 const L_H24 = ['Sí', 'No', SD];
+// 02/12/2026 · COE hospitalario HMH, reunión del 19/11 (Belén: «ok»): separar el rescate y extracción (zonas anegadas; lo coordina el COE
+// ampliado, externo) del traslado sanitario (desde un punto seguro, en ambulancia) y del traslado no sanitario. MEJORA / buena práctica.
+const L_OPER = ['Rescate y extracción', 'Traslado sanitario', 'Traslado no sanitario'];
+const operDe = m => { const t = String(m.operacion || ''); return L_OPER.find(o => t.toLowerCase().indexOf(o.toLowerCase()) === 0) || ''; };
+let filtroOp = '';
 const L_SOLIC = ['Por radio: el operador del 107 (radio del HZT) lo pide al servicio de choferes', 'Directo al organismo o empresa', 'Por el COEsp', 'Por Defensa Civil', 'Por la Dirección del hospital', SD];
 function abrirMedio(id) {
   const m = id ? D.base.medios.find(x => x.id === id) : {};
@@ -250,6 +256,7 @@ function abrirMedio(id) {
     <div class="dos"><label>Año <input type="text" name="anio" inputmode="numeric" value="${E(v('anio'))}"></label><label>Estado ${sel('estado', L_ESTADO_V, v('estado'))}</label></div>
     <div class="dos"><label>Cantidad <input type="text" name="cantidad" inputmode="numeric" value="${E(v('cantidad'))}"></label><label>Equipamiento sanitario ${sel('equipamiento', L_EQUIPO, v('equipamiento'))}</label></div>
     <div class="dos"><label>Capacidad en camilla (por vehículo) <input type="text" name="camilla" inputmode="numeric" value="${E(v('camilla'))}"></label><label>Capacidad sentados (por vehículo) <input type="text" name="sentados" inputmode="numeric" value="${E(v('sentados'))}"></label></div>
+    <label>Operación <input type="text" name="operacion" list="lOper" value="${E(v('operacion'))}" placeholder="Rescate y extracción / Traslado sanitario / Traslado no sanitario"><datalist id="lOper">${L_OPER.map(o => `<option value="${E(o)}">`).join('')}</datalist></label>
     <label>Sirve para (escenarios)</label><div class="chk">${ESCENARIOS.map(x => `<label><input type="checkbox" name="esc" value="${E(x)}"${escs.indexOf(x) >= 0 ? ' checked' : ''}>${E(x)}</label>`).join('')}</div>
     <div class="dos"><label>Disponible 24 h ${sel('h24', L_H24, v('h24'))}</label><label>Cómo se solicita ${sel('solicitud', L_SOLIC, v('solicitud'))}</label></div>
     <div class="dos"><label>Convenio o costo <input type="text" name="convenio" value="${E(v('convenio'))}"></label><label>Base o ubicación <input type="text" name="base" value="${E(v('base'))}"></label></div>
@@ -267,7 +274,7 @@ document.getElementById('fMedio').addEventListener('submit', async ev => {
   const org = f.orgSel.value === 'otro' ? f.orgOtro.value.trim() : f.orgSel.value;
   if (!org) { msg.innerHTML = '<div class="aviso">Elegí el organismo o escribí su nombre.</div>'; return; }
   const medio = { id: b.dataset.id, organismo: org, escenarios: [...f.querySelectorAll('[name=esc]:checked')].map(x => x.value).join('; ') };
-  ['tipo', 'vehiculo', 'marca', 'patente', 'anio', 'estado', 'cantidad', 'camilla', 'sentados', 'equipamiento', 'h24', 'solicitud', 'convenio', 'base', 'obs', 'fuente'].forEach(k => { medio[k] = f[k].value.trim(); });
+  ['tipo', 'vehiculo', 'marca', 'patente', 'anio', 'estado', 'cantidad', 'camilla', 'sentados', 'equipamiento', 'h24', 'solicitud', 'convenio', 'base', 'obs', 'fuente', 'operacion'].forEach(k => { medio[k] = f[k].value.trim(); });
   b.disabled = true; msg.innerHTML = '<div class="fu">Guardando…</div>';
   try {
     const r = await S.api('transportes_medio_guardar', { medio: medio }, 60000); if (!r || !r.ok) throw r;
@@ -278,8 +285,9 @@ document.getElementById('fMedio').addEventListener('submit', async ev => {
 });
 function vMed() {
   const tipos = [...new Set(D.base.medios.map(m => m.tipo).filter(Boolean))].sort();
-  const ms = D.base.medios.filter(m => !filtro || m.tipo === filtro);
-  return `<div class="filtros">${C().puede ? '<button class="btn pri" type="button" id="mNuevo" style="margin-top:0"><span class="ms">add</span>Agregar medio</button>' : ''}<label>Tipo de medio <select id="fTipo"><option value="">Todos (${D.base.medios.length})</option>${tipos.map(t => `<option${t === filtro ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label></div>
+  const ms = D.base.medios.filter(m => (!filtro || m.tipo === filtro) && (!filtroOp || operDe(m) === filtroOp));
+  return `<div class="aviso" style="background:#EEF4FB;border-color:#C5D1F2;color:#172B4D;font-size:13.5px"><b>Dos operaciones distintas.</b> <b>Rescate y extracción:</b> ingreso a zonas anegadas, con organismos que tienen personal, vehículos y equipos para eso (Bomberos, Defensa Civil y, si corresponde, Prefectura u otras fuerzas); lo coordina el COE ampliado (externo). <b>Traslado sanitario:</b> desde un punto seguro hasta el hospital, la clínica u otra institución, en ambulancia según el estado del paciente. El rescate no se improvisa con ambulancias que no están preparadas para zonas anegadas. <span class="fu">MEJORA / buena práctica: propuesta de la comisión de Recepción y Derivaciones del COE hospitalario HMH (19/11/2026).</span></div>
+  <div class="filtros"><label>Operación <select id="fOp"><option value="">Todas</option>${L_OPER.map(o => `<option${o === filtroOp ? ' selected' : ''}>${E(o)}</option>`).join('')}</select></label>${C().puede ? '<button class="btn pri" type="button" id="mNuevo" style="margin-top:0"><span class="ms">add</span>Agregar medio</button>' : ''}<label>Tipo de medio <select id="fTipo"><option value="">Todos (${D.base.medios.length})</option>${tipos.map(t => `<option${t === filtro ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label></div>
   ${ms.length ? `<div class="grid">${ms.map(tarjetaMedio).join('')}</div>` : '<p class="sd">Sin medios cargados.</p>'}
 `;
 }
@@ -454,6 +462,7 @@ function pintar() {
   app.innerHTML = `<div class="aviso"><b>Distancias y tiempos en condiciones normales.</b> En una emergencia (inundación, barro, nieve, cortes), antes de trasladar verificá el estado de las rutas: <a href="https://chubut.gob.ar/destacado/1291" target="_blank" rel="noopener">Rutas · Defensa Civil Chubut</a>.${D.error ? '<br><b>' + E(D.error) + '</b>' : ''}</div>
   <details class="ayuda"><summary><span class="ms">help</span> Ayuda</summary>
   <p><b>Ambulancias y móviles de los hospitales:</b> cada hospital carga, en su ficha o acá con «Corregir ambulancias y vehículos», sus ambulancias (patente, marca y modelo, año, estado, si está en uso, equipamiento, pacientes en camilla, personas sentadas, si es apta para barro, ripio o anegamiento y observaciones) y sus vehículos de apoyo (patente, marca y modelo, año, función, estado, si está en uso, si se puede usar en una emergencia, si está disponible las 24 h, personas sentadas, si puede llevar camilla y observaciones). El estado es el mismo para todos: Muy bueno, Bueno, Regular, Malo o Fuera de servicio. El HMH y el HZT comparten el servicio (mismo equipo directivo): van en una sola tarjeta y se guardan en la ficha del HZT. Es el mismo dato de la ficha: no hace falta cargarlo dos veces. Lo corrige el referente de cada establecimiento y Administración.</p>
+  <p><b>Operación (desde el 02/12/2026):</b> cada medio dice si sirve para <b>rescate y extracción</b> (zonas anegadas; lo coordina el COE ampliado, externo), <b>traslado sanitario</b> (en ambulancia, desde un punto seguro) o <b>traslado no sanitario</b> (familias y evacuados sin necesidad de ambulancia). Se filtra con «Operación».</p>
   <p><b>Medios de traslado:</b> medios que no son de los hospitales públicos (con marca y modelo, patente, año y estado si se conocen): ambulancias privadas y vehículos de bomberos, fuerzas, Defensa Civil u otros. Los cargan Administración y los referentes con «Agregar medio» (en esa pestaña); cada referente corrige los que cargó él y Administración corrige todos. Se guardan en la base maestra (hoja MEDIOS DE TRASLADO), que sirve de respaldo. El contacto sale de la hoja CONTACTOS y del teléfono del organismo.</p>
   <p><b>Transportes especiales:</b> es la misma lista, filtrada por escenario (inundación, barro, nieve, sin acceso por ruta, bariátrico, neonatal, aislamiento, salud mental).</p>
   <p><b>Distancias:</b> elegí el lugar de salida («Desde»). Con «Hasta» en «Todos» se ordenan todos los destinos del más cercano al más lejano; si elegís un destino, ves solo ese par, y «Invertir» cambia el sentido. Los lugares están ordenados por grupo: localidades (punto central de cada una), instituciones de salud públicas, instituciones de salud privadas, albergues, geriátricos, dispositivos intermedios de Salud Mental Comunitaria, otra población a cargo (alcaidía, comisarías, centros de detención, casas infantiles, casas de madres) y recursos de apoyo. Las instituciones receptoras, los albergues y la población a cargo salen del COE · Derivaciones y albergues: se cargan una sola vez, ahí. Con «Ordenar» elegís ver la tabla por grupo o toda junta del más cercano al más lejano. Un lugar sin coordenadas figura con «s/d». Son estimados en auto.</p>
@@ -481,6 +490,7 @@ app.addEventListener('click', ev => {
 });
 app.addEventListener('change', ev => {
   if (ev.target.id === 'fTipo') { filtro = ev.target.value; pintar(); }
+  if (ev.target.id === 'fOp') { filtroOp = ev.target.value; pintar(); }
   if (ev.target.id === 'fOrig') { orig = ev.target.value; S.store.set('transp.orig', orig); pintar(); }
   if (ev.target.id === 'fDest') { dest = ev.target.value; S.store.set('transp.dest', dest); pintar(); }
   if (ev.target.id === 'fRGrupo') { rutGrupo = ev.target.value; S.store.set('transp.rutGrupo', rutGrupo); pintar(); }
