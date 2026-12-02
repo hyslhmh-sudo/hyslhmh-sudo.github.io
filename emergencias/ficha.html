@@ -258,7 +258,7 @@ const PRE = {
 // 21/11/2026 · Belén: precargar dirección y coordenadas de Dolavon, Las Plumas y Camarones (base de establecimientos) para que las confirmen.
 [['Hospital Rural Dolavon', 'Raúl B. Díaz 275', '-43.3109144, -65.7048220'], ['Hospital Rural Las Plumas', 'Belgrano 215', '-43.7209525, -67.2841843'], ['Hospital Rural Camarones', '25 de Mayo 321', '-44.7962030, -65.7131953']]
   .forEach(([e, dir, coord]) => Object.assign(PRE[e], { dir, coord }));
-const FUENTE_PRE = { dir: 'base de establecimientos del Área Programática', coord: 'base de establecimientos del Área Programática', camas: 'hoja CAMAS de la app (rurales: informe APTW ene–oct 2026; HZT y HMH: Epidemiología HMH 05/11/2026; HSST: dato de Belén 12/11/2026)', camas_obs: 'hoja CAMAS de la app', ref_tit: 'referente designado (COEsp · Participantes)' };
+const FUENTE_PRE = { dir: 'base de establecimientos del Área Programática', coord: 'base de establecimientos del Área Programática', camas: 'hoja CAMAS de la app (rurales: informe APTW ene–oct 2026; HZT y HMH: Epidemiología HMH 05/11/2026; HSST: HSST 12/11/2026)', camas_obs: 'hoja CAMAS de la app', ref_tit: 'referente designado (COEsp · Participantes)' };
 ['pob_ciu', 'viv'].forEach(k => FUENTE_PRE[k] = 'INDEC, Censo 2022, Chubut, cuadro 1.5 por gobierno local');
 ['depto', 'pob_depto', 'dens', 'mayores', 'indices', 'sin_cob'].forEach(k => FUENTE_PRE[k] = 'INDEC, Censo 2022, Chubut, cuadros por departamento (la densidad solo se publica por departamento)');
 FUENTE_PRE.pob_at = 'ver «Referencias utilizadas en esta sección»'; FUENTE_PRE.pob_fuente = 'referencias de los datos precargados de esta sección (14/11/2026)';
