@@ -169,7 +169,7 @@ function vReuniones() {
         ${ed() ? `<button class="btn sec chico" data-a="reuEditar" data-id="${E(r.ID)}"><span class="ms">edit</span>Editar</button><button class="btn sec chico" data-a="acta" data-id="${E(r.ID)}"><span class="ms">description</span>${r['Acta (Doc)'] ? 'Volver a generar el acta' : 'Generar el acta (Doc)'}</button>` : ''}
       </div>
       <details><summary>${r.Estado === 'Convocada' ? 'Convocados' : 'Asistentes'} (${as.length})</summary><ul class="lst">${as.map(a => `<li>${E(a.Persona)}${a['Institución / función'] ? ' · ' + E(a['Institución / función']) : ''}${S.esNo(a.Presente) ? ' <span class="chip val">ausente</span>' : ''}</li>`).join('') || '<li class="vacio">Sin datos.</li>'}</ul></details>
-      <details><summary>Acuerdos y tareas (${ac.length})</summary><ul class="lst">${ac.map(a => `<li><b>${E(a.ID)}</b> · ${E(a.Tipo)} · ${E(a.Texto)}${a.Responsable ? ` <span class="meta">· Responsable: ${E(a.Responsable)}</span>` : ''}${a.Plazo ? ` <span class="meta">· Plazo: ${E(a.Plazo)}</span>` : ''} <span class="chip ${/curso|pend/i.test(a.Estado) ? 'val' : 'ok'}">${E(a.Estado)}</span></li>`).join('') || '<li class="vacio">Sin acuerdos.</li>'}</ul></details>
+      <details><summary>Acuerdos y tareas (${ac.length})</summary><ul class="lst">${ac.map(a => `<li><b>${E(a.ID)}</b> · ${E(a.Tipo)} · ${E(a.Texto)}${a.Responsable ? ` <span class="meta">· Responsable: ${E(a.Responsable)}</span>` : ''}${a.Plazo ? ` <span class="meta">· Plazo: ${E(a.Plazo)}</span>` : ''} <span class="chip ${/curso|pend/i.test(a.Estado) ? 'val' : 'ok'}">${E(a.Estado)}</span>${ed() ? ` <button class="btn sec chico" data-a="acuEditar" data-id="${E(a.ID)}" title="Editar" aria-label="Editar ${E(a.ID)}"><span class="ms">edit</span></button>` : ''}</li>`).join('') || '<li class="vacio">Sin acuerdos.</li>'}</ul></details>
     </div>`;
   }).join('');
 }
@@ -182,9 +182,26 @@ function vAcuerdos() {
   const L = (D.acuerdos || []).filter(a => (!est || a.Estado === est) && (!q || (a.Texto + ' ' + a.Responsable).toLowerCase().indexOf(q) >= 0));
   return `<div class="herr"><select data-f="acuEst"><option value="">Todos los estados</option>${estados.map(e => `<option ${e === est ? 'selected' : ''}>${E(e)}</option>`).join('')}</select>
     <input data-f="acuQ" placeholder="Buscar texto o responsable" value="${E(filtro.acuQ || '')}"><span class="esp"></span><span class="meta">${L.length} de ${(D.acuerdos || []).length}</span></div>
-    <div class="tabla"><table><thead><tr><th>ID</th><th>Reunión</th><th>Tipo</th><th>Texto</th><th>Responsable</th><th>Plazo</th><th>Estado</th></tr></thead><tbody>
-    ${L.map(a => { const r = reu(a['Reunión']); return `<tr><td>${E(a.ID)}</td><td>${E(r.Fecha || a['Reunión'])}<br><span class="meta">${/intern/i.test(r.Parte) ? 'COEsp interno' : 'COEsp completo'}</span></td><td>${E(a.Tipo)}</td><td>${E(a.Texto)}</td><td>${E(a.Responsable)}</td><td>${E(a.Plazo)}</td><td><span class="chip ${/curso|pend/i.test(a.Estado) ? 'val' : 'ok'}">${E(a.Estado)}</span></td></tr>`; }).join('') || '<tr><td colspan="7" class="vacio">Sin resultados.</td></tr>'}
+    <div class="tabla"><table><thead><tr><th>ID</th><th>Reunión</th><th>Tipo</th><th>Texto</th><th>Responsable</th><th>Plazo</th><th>Estado</th>${ed() ? '<th></th>' : ''}</tr></thead><tbody>
+    ${L.map(a => { const r = reu(a['Reunión']); return `<tr><td>${E(a.ID)}</td><td>${E(r.Fecha || a['Reunión'])}<br><span class="meta">${/intern/i.test(r.Parte) ? 'COEsp interno' : 'COEsp completo'}</span></td><td>${E(a.Tipo)}</td><td>${E(a.Texto)}</td><td>${E(a.Responsable)}</td><td>${E(a.Plazo)}</td><td><span class="chip ${/curso|pend/i.test(a.Estado) ? 'val' : 'ok'}">${E(a.Estado)}</span></td>${ed() ? `<td><button class="btn sec chico" data-a="acuEditar" data-id="${E(a.ID)}" title="Editar" aria-label="Editar ${E(a.ID)}"><span class="ms">edit</span></button></td>` : ''}</tr>`; }).join('') || `<tr><td colspan="${ed() ? 8 : 7}" class="vacio">Sin resultados.</td></tr>`}
     </tbody></table></div>`;
+}
+
+// 02/12/2026 08:15 (Belén: «cada cosa dentro de la app muestre su botón para editar»): cada acuerdo o tarea se edita desde su fila
+// (responsable, plazo, estado, seguimiento), sin abrir toda la reunión. Servidor: red_acuerdo_guardar (Red.gs).
+function dlgAcuerdo(id) {
+  const a = (D.acuerdos || []).filter(x => x.ID === id)[0]; if (!a) return;
+  const r = (D.reuniones || []).filter(x => x.ID === a['Reunión'])[0] || {};
+  const est = [...new Set(['Pendiente', 'En curso', 'Cumplido', 'Suspendido'].concat((D.acuerdos || []).map(x => x.Estado).filter(Boolean)))];
+  if (a.Estado && est.indexOf(a.Estado) < 0) est.push(a.Estado);
+  const nombres = [...new Set((D.personas || []).map(p => p.nombre).filter(Boolean))].sort();
+  abrir('Editar ' + a.ID + ' · reunión del ' + (r.Fecha || a['Reunión']),
+    `<div class="dos">${selC('tipo', 'Tipo', a.Tipo || 'Tarea', [...new Set(['Acuerdo', 'Tarea', 'Decisión'].concat(a.Tipo ? [a.Tipo] : []))])}${selC('estado', 'Estado', a.Estado || 'Pendiente', est)}</div>
+     ${campo('texto', 'Texto *', a.Texto, 'area')}
+     <div class="dos"><label class="campo"><span>Responsable (elegí de la lista o escribilo)</span><input name="resp" list="dlResp" value="${E(a.Responsable || '')}"></label>${campo('plazo', 'Plazo (dd/mm/aaaa o texto)', a.Plazo)}</div>
+     <datalist id="dlResp">${nombres.map(n => `<option value="${E(n)}">`).join('')}</datalist>
+     ${campo('seguimiento', 'Seguimiento', a.Seguimiento, 'area')}${campo('obs', 'Observaciones', a.Observaciones, 'area')}`,
+    `<button class="btn sec" type="button" data-c>Cancelar</button><button class="btn" type="button" data-a="acuGuardar" data-id="${E(a.ID)}"><span class="ms">save</span>Guardar</button>`);
 }
 
 /* ---------- Documentos ---------- */
@@ -568,6 +585,12 @@ document.addEventListener('click', ev => {
   else if (a === 'reuProgramar') dlgReunion('', true);
   else if (a === 'reuEditar') dlgReunion(id);
   else if (a === 'acuMas') filaAcuerdo();
+  else if (a === 'acuEditar') dlgAcuerdo(id);
+  else if (a === 'acuGuardar') {
+    const f = $('#fD'), o = { id: id, tipo: f.tipo.value, estado: f.estado.value, texto: f.texto.value, resp: f.resp.value.trim(), plazo: f.plazo.value.trim(), seguimiento: f.seguimiento.value, obs: f.obs.value };
+    if (!o.texto.trim()) { $('#estD').textContent = 'Falta el texto.'; return; }
+    enviar(t, 'red_acuerdo_guardar', { acuerdo: o }, 'Acuerdo guardado.');
+  }
   else if (a === 'imprimir') {
     const r = (D.reuniones || []).filter(x => x.ID === id)[0] || {};
     imprimirPlanilla({ organo: r['Órgano'], parte: r.Parte, fecha: r.Fecha, horario: r.Horario, lugar: r['Lugar o modalidad'], num: r['N.º'], orden: r['Orden del día'] },
