@@ -110,6 +110,11 @@ let PROG = pest === 'programar'; if (PROG) pest = 'reu';
 // 30/11/2026 · red.html#pac = pantalla propia de Pacientes (tarjeta de la Subcomisión 3): sin pestañas ni comentarios de reuniones.
 const SOLO_PAC = pest === 'pac';
 const adm = () => !!(D && D.admin);
+// 02/12/2026 07:19 (Belén: «abrir en modo edición para todos, pero que se vea a partir de ahora; lo anterior solo para mí»):
+// Reuniones, Acuerdos y Documentos los ven y editan todos (el servidor manda solo lo abierto: reuniones desde el 19/11/2026 y
+// documentos desde el 02/12/2026; Red.gs › RED_ABIERTO). Órganos y Establecimientos siguen solo para Administración.
+const ed = () => adm() || !!(D && D.editaRed);
+const ABIERTAS_RED = ['reu', 'acu', 'doc'];
 const nomOrg = id => { const o = (D && D.organos || []).filter(x => x.ID === id)[0]; return o ? o.Nombre : id; };
 const fechaN = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? Number(m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0')) : 0; };
 const toast = t => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); };
@@ -129,7 +134,7 @@ function pintarPest() {
   const tab = p => `<button role="tab" data-p="${p[0]}" aria-selected="${p[0] === pest}"><span class="ms" style="font-size:17px">${p[2]}</span>${p[1]}<span class="n">${n[p[0]]}</span></button>`;
   if (SOLO_PAC) { $('#pest').hidden = true; $('#bComentar').hidden = true; document.querySelector('header h1').firstChild.textContent = 'Pacientes con necesidades especiales'; document.title = 'Pacientes con necesidades especiales · Emergencias y desastres'; return; }
   $('#pest').innerHTML = PEST.filter(p => !p[3] && p[0] !== 'pac').map(tab).join('')
-    + (adm() ? `<span class="pest-adm" aria-hidden="true"><span class="ms" style="font-size:16px">admin_panel_settings</span>Administración</span>` + PEST.filter(p => p[3]).map(tab).join('') : '');
+    + (adm() ? `<span class="pest-adm" aria-hidden="true"><span class="ms" style="font-size:16px">admin_panel_settings</span>Administración</span>` + PEST.filter(p => p[3]).map(tab).join('') : ed() ? PEST.filter(p => ABIERTAS_RED.indexOf(p[0]) >= 0).map(tab).join('') : '');
   $('#bComentar').hidden = !D.puedeComentar;
 }
 function pintar(nota) {
@@ -137,8 +142,8 @@ function pintar(nota) {
   pintarPest();
   const aviso = nota ? `<div class="aviso">${E(nota)}</div>` : '';
   if (pest === 'acc') pest = 'doc'; // 16/11/2026 · Accesos pasó a Mi perfil › Personas y accesos
-  if (!adm() && !SOLO_PAC) { $('#pest').hidden = true; $('#bComentar').hidden = true; app.innerHTML = '<div class="aviso"><b>Esta sección es solo de Administración.</b> Los documentos, acuerdos y reuniones del COEsp los administra Higiene y Seguridad Laboral y se comparten en las reuniones. Las próximas reuniones aparecen en la pantalla de inicio.</div><p><a class="btn" href="index.html"><span class="ms">home</span>Volver al inicio</a></p>'; return; }
-  if (SOLO_ADM.indexOf(pest) >= 0 && !adm()) pest = 'doc'; // 30/11/2026 · las cantidades de pacientes las ven todos (Belén)
+  if (!ed() && !SOLO_PAC) { $('#pest').hidden = true; $('#bComentar').hidden = true; app.innerHTML = '<div class="aviso"><b>Esta sección es solo de Administración.</b> Los documentos, acuerdos y reuniones del COEsp los administra Higiene y Seguridad Laboral y se comparten en las reuniones. Las próximas reuniones aparecen en la pantalla de inicio.</div><p><a class="btn" href="index.html"><span class="ms">home</span>Volver al inicio</a></p>'; return; }
+  if (SOLO_ADM.indexOf(pest) >= 0 && !adm() && !(ed() && ABIERTAS_RED.indexOf(pest) >= 0)) pest = 'reu'; // 30/11/2026 · las cantidades de pacientes las ven todos (Belén)
   if (pest === 'pac' && !PAC && !PAC_CARGANDO) cargarPac();
   const f = { reu: vReuniones, acu: vAcuerdos, doc: vDocumentos, org: vOrganos, lug: vLugares, enl: vEnlaces, acc: vAccesos, pac: vPacientes }[pest] || vDocumentos;
   app.innerHTML = aviso + f();
@@ -147,7 +152,7 @@ function pintar(nota) {
 /* ---------- Reuniones ---------- */
 function vReuniones() {
   const L = (D.reuniones || []).slice().sort((a, b) => fechaN(b.Fecha) - fechaN(a.Fecha));
-  const herr = `<div class="herr"><span class="esp meta">Asistencia y acuerdos se cargan en el momento de la reunión. La planilla impresa se firma y el escaneo se vincula a la reunión.</span>${adm() ? '<button class="btn" data-a="reuProgramar"><span class="ms">event_upcoming</span>Programar reunión</button><button class="btn sec" data-a="reuNueva"><span class="ms">add</span>Cargar reunión realizada</button>' : ''}</div>`;
+  const herr = `<div class="herr"><span class="esp meta">Asistencia y acuerdos se cargan en el momento de la reunión. La planilla impresa se firma y el escaneo se vincula a la reunión.${adm() ? '' : ' Se ven las reuniones desde el 19/11/2026; cualquiera puede cargarlas y corregirlas.'}</span>${ed() ? '<button class="btn" data-a="reuProgramar"><span class="ms">event_upcoming</span>Programar reunión</button><button class="btn sec" data-a="reuNueva"><span class="ms">add</span>Cargar reunión realizada</button>' : ''}</div>`;
   if (!L.length) return herr + '<p class="vacio">No hay reuniones que puedas ver.</p>';
   return herr + L.map(r => {
     const as = (D.asistencia || []).filter(a => a['Reunión'] === r.ID), ac = (D.acuerdos || []).filter(a => a['Reunión'] === r.ID);
@@ -161,7 +166,7 @@ function vReuniones() {
         ${r['Acta (Doc)'] ? `<a class="btn sec chico" href="${E(r['Acta (Doc)'])}" target="_blank" rel="noopener"><span class="ms">article</span>Acta</a>` : '<span class="chip val">Acta: s/d</span>'}
         ${r['Asistencia firmada (escaneo)'] ? `<a class="btn sec chico" href="${E(r['Asistencia firmada (escaneo)'])}" target="_blank" rel="noopener"><span class="ms">draw</span>Asistencia firmada</a>` : '<span class="chip val">Asistencia firmada: pendiente</span>'}
         <button class="btn sec chico" data-a="imprimir" data-id="${E(r.ID)}"><span class="ms">print</span>Planilla de asistencia</button>
-        ${adm() ? `<button class="btn sec chico" data-a="reuEditar" data-id="${E(r.ID)}"><span class="ms">edit</span>Editar</button><button class="btn sec chico" data-a="acta" data-id="${E(r.ID)}"><span class="ms">description</span>${r['Acta (Doc)'] ? 'Volver a generar el acta' : 'Generar el acta (Doc)'}</button>` : ''}
+        ${ed() ? `<button class="btn sec chico" data-a="reuEditar" data-id="${E(r.ID)}"><span class="ms">edit</span>Editar</button><button class="btn sec chico" data-a="acta" data-id="${E(r.ID)}"><span class="ms">description</span>${r['Acta (Doc)'] ? 'Volver a generar el acta' : 'Generar el acta (Doc)'}</button>` : ''}
       </div>
       <details><summary>${r.Estado === 'Convocada' ? 'Convocados' : 'Asistentes'} (${as.length})</summary><ul class="lst">${as.map(a => `<li>${E(a.Persona)}${a['Institución / función'] ? ' · ' + E(a['Institución / función']) : ''}${S.esNo(a.Presente) ? ' <span class="chip val">ausente</span>' : ''}</li>`).join('') || '<li class="vacio">Sin datos.</li>'}</ul></details>
       <details><summary>Acuerdos y tareas (${ac.length})</summary><ul class="lst">${ac.map(a => `<li><b>${E(a.ID)}</b> · ${E(a.Tipo)} · ${E(a.Texto)}${a.Responsable ? ` <span class="meta">· Responsable: ${E(a.Responsable)}</span>` : ''}${a.Plazo ? ` <span class="meta">· Plazo: ${E(a.Plazo)}</span>` : ''} <span class="chip ${/curso|pend/i.test(a.Estado) ? 'val' : 'ok'}">${E(a.Estado)}</span></li>`).join('') || '<li class="vacio">Sin acuerdos.</li>'}</ul></details>
@@ -198,8 +203,8 @@ function vDocumentos() {
   const fila = d => `<tr><td>${d.Enlace ? `<a href="${E(d.Enlace)}" target="_blank" rel="noopener">${E(d['Título'])}</a>` : E(d['Título'])}<br><span class="meta">${E(d.ID)} · ${E(d.Fecha)}</span></td>
       <td>${E(d.Clase)}</td><td>${E(d.Emisor)}<br><span class="meta">${E(d.Alcance)}${d.Establecimiento && d.Establecimiento !== '—' ? ' · ' + E(d.Establecimiento) : ''}</span></td>
       <td><span class="chip ${/validar|borrador/i.test(d.Estado) ? 'val' : 'ok'}">${E(d.Estado)}</span></td><td class="meta">${E(d['Visible para'])}</td>
-      ${adm() ? `<td style="white-space:nowrap"><button class="btn sec chico" data-a="docEditar" data-id="${E(d.ID)}" title="Editar"><span class="ms">edit</span></button> <button class="btn sec chico" data-a="docBorrar" data-id="${E(d.ID)}" title="Borrar de la lista" aria-label="Borrar ${E(d['Título'])}"><span class="ms" style="color:#C62828">delete</span></button></td>` : ''}</tr>`;
-  const nc = adm() ? 6 : 5;
+      ${ed() ? `<td style="white-space:nowrap"><button class="btn sec chico" data-a="docEditar" data-id="${E(d.ID)}" title="Editar"><span class="ms">edit</span></button>${adm() ? ` <button class="btn sec chico" data-a="docBorrar" data-id="${E(d.ID)}" title="Borrar de la lista" aria-label="Borrar ${E(d['Título'])}"><span class="ms" style="color:#C62828">delete</span></button>` : ''}</td>` : ''}</tr>`;
+  const nc = ed() ? 6 : 5;
   const cuerpo = secs.map(s => {
     const g = L.filter(d => (d['Sección'] || 'Sin sección') === s);
     if (!g.length && (fsec || !adm())) return '';
@@ -209,8 +214,8 @@ function vDocumentos() {
   return `
     <div class="herr">${sel('docSec', 'Todas las secciones', secs)}${sel('docClase', 'Todas las clases', op('Clase'))}${sel('docEmisor', 'Todos los emisores', op('Emisor'))}
     <select data-f="docEstado"><option value="">Todos los estados</option><option value="__val" ${filtro.docEstado === '__val' ? 'selected' : ''}>Para validar (${nVal})</option>${op('Estado').map(x => `<option ${x === filtro.docEstado ? 'selected' : ''}>${E(x)}</option>`).join('')}</select>
-    <input data-f="docQ" placeholder="Buscar título" value="${E(filtro.docQ || '')}"><span class="esp"></span>${adm() ? '<button class="btn" data-a="docNuevo"><span class="ms">add</span>Agregar</button>' : ''}</div>
-    <div class="tabla"><table><thead><tr><th>Documento</th><th>Clase</th><th>Emisor · alcance</th><th>Estado</th><th>Ve</th>${adm() ? '<th></th>' : ''}</tr></thead><tbody>
+    <input data-f="docQ" placeholder="Buscar título" value="${E(filtro.docQ || '')}"><span class="esp"></span>${ed() ? '<button class="btn" data-a="docNuevo"><span class="ms">add</span>Agregar</button>' : ''}</div>
+    <div class="tabla"><table><thead><tr><th>Documento</th><th>Clase</th><th>Emisor · alcance</th><th>Estado</th><th>Ve</th>${ed() ? '<th></th>' : ''}</tr></thead><tbody>
     ${cuerpo || `<tr><td colspan="${nc}" class="vacio">Sin documentos.</td></tr>`}
     </tbody></table></div>`;
 }
