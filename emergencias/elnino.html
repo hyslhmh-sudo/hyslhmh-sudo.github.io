@@ -123,7 +123,7 @@ footer{text-align:center;padding:10px 0 20px}footer img{width:66%;max-width:520p
 
   <section class="hero">
     <div>
-      <div style="font-size:13px;font-weight:700;color:#C9D3E7">FASE ACTUAL · boletín DNPH N.º 12 · 19/11/2026</div>
+      <div style="font-size:13px;font-weight:700;color:#C9D3E7" id="faseTit">FASE ACTUAL · boletín DNPH N.º 14 · 03/12/2026</div>
       <div class="big">Fase El Niño, 100 % de permanencia hasta enero</div>
       <p>Probabilidad de que siga en El Niño en noviembre-diciembre-enero 2026/27. La aguja indica la fase, no la intensidad.</p>
     </div>
@@ -139,7 +139,7 @@ footer{text-align:center;padding:10px 0 20px}footer img{width:66%;max-width:520p
   </section>
 
   <div class="kpis">
-    <div class="kpi"><div class="dot" style="background:var(--ora)"></div><b>Fuerte</b><span>intensidad (SMN, 02/11)</span></div>
+    <div class="kpi"><div class="dot" style="background:var(--ora)"></div><b>Fuerte</b><span>intensidad (SMN vía AFE-SINAME, 24/11)</span></div>
     <div class="kpi"><div class="dot" style="background:var(--vio)"></div><b>≈ diciembre</b><span>pico previsto (OMM)</span></div>
     <div class="kpi"><div class="dot" style="background:var(--teal)"></div><b id="kEmb">s/d</b><span id="kEmbS">embalse Ameghino (IPA)</span></div>
     <div class="kpi" id="kpiRutas"></div>
@@ -167,19 +167,21 @@ footer{text-align:center;padding:10px 0 20px}footer img{width:66%;max-width:520p
     <h2>¿En qué parte del evento estamos?</h2>
     <div class="track" id="track"><div class="done" id="done"></div></div>
     <div class="months" id="months"></div>
-    <p class="src"><span class="tag">MEJORA</span> OPS, Análisis de situación 24/06/2026 y Reportes de situación n.º 2 (16/10) y n.º 3 (18/11); SMN, ENOS al 02/11/2026.</p>
+    <p class="src"><span class="tag">MEJORA</span> OPS, Análisis de situación 24/06/2026 y Reportes de situación n.º 2 (16/10) y n.º 3 (18/11); SMN, ENOS al 02/11/2026; AFE-SINAME, Informe mensual ENOS de noviembre (24/11/2026): la intensidad tiende a disminuir a partir del verano.</p>
   </section>
 
   <div class="grid2">
     <section class="card">
       <h2>¿Qué tan fuerte puede ser?</h2>
       <div id="bars"></div>
-      <p class="src">Bajó de 83 % a cerca de 60 %: sigue siendo más probable que no. NOAA vía OPS, reportes n.º 2 y n.º 3.</p>
+      <p class="src">Probabilidad de intensidad histórica según NOAA: bajó de 83 % a cerca de 60 %; sigue siendo más probable que no. NOAA vía OPS, reportes n.º 2 y n.º 3.</p>
+      <p class="sub" style="margin-top:8px">Otra medida, otra fuente: probabilidad <b>mayor a 95 %</b> de que El Niño alcance intensidad <b>muy fuerte</b> en nov-dic-ene, con modelos del IRI. Fuente: AFE-SINAME, Informe mensual ENOS, 24/11/2026.</p>
+      <p class="src"><span class="tag">MEJORA</span> CIIFEN, boletín de noviembre (19/11/2026): para dic-ene-feb, 80 % de probabilidad de evento muy fuerte.</p>
     </section>
     <section class="card">
       <h2>Lluvias esperadas · nov-dic-ene</h2>
       <div class="chips"><span class="chip">Inferior a lo normal</span><span class="chip">Normal</span><span class="chip on">Superior a lo normal</span></div>
-      <p class="src">Pronóstico trimestral por cuencas, boletines DNPH n.º 10 a 12. Es probabilístico: marca tendencia, no anuncia eventos. Las alertas del día, en el SMN.</p>
+      <p class="src">Pronóstico trimestral por cuencas, boletines DNPH n.º 10 a 14 (último: 03/12/2026): lluvias superiores a lo normal más probables en Patagonia Norte, el centro y norte de Patagonia Central y el noreste de Patagonia Sur. Es probabilístico: marca tendencia, no anuncia eventos. Las alertas del día, en el SMN.</p>
     </section>
   </div>
 
@@ -245,10 +247,11 @@ function ponFuentes(F){
   const d=P.length>1?(u[1]-P[0][1]):0;document.getElementById('embSub').innerHTML=P.length>1?`Cambió <b>${d>=0?'+':''}${d.toFixed(2).replace('.',',')} m</b> entre el ${P[0][0]} y el ${u[0]}.`:'';}
  else{document.getElementById('embSub').textContent='Sin partes del IPA cargados en Fuentes: s/d (revisar).';}
  const Bo=B.filter(x=>/Bolet[ií]n El Niño N\.?º\s*\d+\s*·\s*Situaci/i.test(x.cita)).map(x=>[+(String(x.cita).match(/N\.?º\s*(\d+)/i)||[])[1],(fecha(x.cita)[0]||'s/d').replace(/\.\s*$/,'')]).sort((a,b)=>a[0]-b[0]);
+ if(Bo.length)document.getElementById('faseTit').textContent='FASE ACTUAL · boletín DNPH N.º '+Bo[Bo.length-1][0]+' · '+Bo[Bo.length-1][1];
  document.getElementById('bolSub').textContent=Bo.length?`Último: n.º ${Bo[Bo.length-1][0]} del ${Bo[Bo.length-1][1]}.`:'Boletines: s/d (revisar).';
  document.getElementById('bol').innerHTML=Bo.map(b=>`<div title="Boletín n.º ${b[0]} · ${b[1]}" style="border-radius:10px;padding:8px 0;text-align:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#0A5E4E,#0F9D79)">N.º ${b[0]}<br>100 %</div>`).join('');
 }
-const hitos=[['24/06/2026','OPS: transición hacia El Niño; análisis de situación de salud pública','#2A7AD6'],['04/09/2026','Primer boletín DNPH: fase El Niño, 100 % de permanencia','#0F9D79'],['16/10/2026','OPS reporte 2: NOAA 83 % de intensidad histórica','#F47B00'],['02/11/2026','SMN: fase cálida de fuerte intensidad','#D6338A'],['18/11/2026','OPS reporte 3: ≈ 60 %; OMM prevé el pico en diciembre','#A33EC4'],['19/11/2026','Boletín DNPH n.º 12: lluvias superiores a lo normal en el centro y norte de Patagonia Central','#2F5BEA']];
+const hitos=[['24/06/2026','OPS: transición hacia El Niño; análisis de situación de salud pública','#2A7AD6'],['04/09/2026','Primer boletín DNPH: fase El Niño, 100 % de permanencia','#0F9D79'],['16/10/2026','OPS reporte 2: NOAA 83 % de intensidad histórica','#F47B00'],['02/11/2026','SMN: fase cálida de fuerte intensidad','#D6338A'],['18/11/2026','OPS reporte 3: ≈ 60 %; OMM prevé el pico en diciembre','#A33EC4'],['19/11/2026','Boletín DNPH n.º 12: lluvias superiores a lo normal en el centro y norte de Patagonia Central','#2F5BEA'],['24/11/2026','AFE-SINAME, informe ENOS de noviembre: El Niño fuerte; más de 95 % de probabilidad de llegar a muy fuerte en nov-dic-ene','#F47B00'],['27/11/2026','SNMF: «Aviso» por condiciones de peligro de incendio que incluye el noreste de Chubut (27/11 al 01/12)','#D32F2F'],['03/12/2026','Boletín DNPH n.º 14: sigue 100 % de permanencia en El Niño (pronósticos al 01/12)','#0F9D79']];
 document.getElementById('tl').innerHTML=hitos.map(h=>`<li style="--c:${h[2]}"><b>${h[0]}</b>${h[1]}</li>`).join('');
 
 void Array.from({length:0},(_,i)=>`<div style="border-radius:10px;padding:8px 0;text-align:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#0A5E4E,#0F9D79)">N.º ${i+1}<br>100 %</div>`).join('');
