@@ -167,14 +167,14 @@ footer{text-align:center;padding:10px 0 20px}footer img{width:66%;max-width:520p
     <h2>¿En qué parte del evento estamos?</h2>
     <div class="track" id="track"><div class="done" id="done"></div></div>
     <div class="months" id="months"></div>
-    <p class="src"><span class="tag">MEJORA</span> OPS, Análisis de situación 24/06/2026 y Reportes de situación n.º 2 (16/10) y n.º 3 (18/11); SMN, ENOS al 02/11/2026; AFE-SINAME, Informe mensual ENOS de noviembre (24/11/2026): la intensidad tiende a disminuir a partir del verano.</p>
+    <p class="src"><span class="tag">MEJORA</span> OPS, Análisis de situación 24/06/2026 y Reportes de situación n.º 2 (16/10) y n.º 3 (18/11) y actualización del análisis de situación (08/12/2026: el período de mayor riesgo para la salud pública se extendería hasta fines de 2027); SMN, ENOS al 02/11/2026; AFE-SINAME, Informe mensual ENOS de noviembre (24/11/2026): la intensidad tiende a disminuir a partir del verano.</p>
   </section>
 
   <div class="grid2">
     <section class="card">
       <h2>¿Qué tan fuerte puede ser?</h2>
       <div id="bars"></div>
-      <p class="src">Probabilidad de intensidad histórica según NOAA: bajó de 83 % a cerca de 60 %; sigue siendo más probable que no. NOAA vía OPS, reportes n.º 2 y n.º 3.</p>
+      <p class="src">Probabilidad de intensidad histórica según NOAA: bajó de 83 % a cerca de 60 %; sigue siendo más probable que no. NOAA vía OPS, reportes n.º 2 y n.º 3; la actualización OPS del 08/12/2026 mantiene ≈ 60 % y suma más de 79 % de probabilidad de condiciones fuertes a muy fuertes hasta ene-mar 2027.</p>
       <p class="sub" style="margin-top:8px">Otra medida, otra fuente: probabilidad <b>mayor a 95 %</b> de que El Niño alcance intensidad <b>muy fuerte</b> en nov-dic-ene, con modelos del IRI. Fuente: AFE-SINAME, Informe mensual ENOS, 24/11/2026.</p>
       <p class="src"><span class="tag">MEJORA</span> CIIFEN, boletín de noviembre (19/11/2026): para dic-ene-feb, 80 % de probabilidad de evento muy fuerte.</p>
     </section>
@@ -221,7 +221,7 @@ const ph=[['Desarrollo',D(1,8,2026)],['Crecimiento',D(15,10,2026)],['Pico',PICO]
 track.insertAdjacentHTML('beforeend',mk(HOY,'Hoy · '+new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'}),'#2F5BEA')+mk(PICO,'Pico ≈ dic','#A33EC4')+ph.map(p=>`<div class="phase" style="left:${pos(p[1])}%">${p[0]}</div>`).join(''));
 document.getElementById('months').innerHTML=['jun','jul','ago','sep','oct','nov','dic','ene','feb'].map(m=>`<span>${m}</span>`).join('');
 
-document.getElementById('bars').innerHTML=[['OPS reporte 2 · 16/10',83,'#F47B00'],['OPS reporte 3 · 18/11',60,'#E0A100']].map(b=>`<div class="bar"><span>${b[0]}</span><div class="b"><i style="width:0;background:${b[2]}" data-w="${b[1]}"></i></div><span class="v">${b[1]===60?'≈ ':''}${b[1]} %</span></div>`).join('');
+document.getElementById('bars').innerHTML=[['OPS reporte 2 · 16/10',83,'#F47B00'],['OPS reporte 3 · 18/11',60,'#E0A100'],['OPS actualización · 08/12',60,'#E0A100']].map(b=>`<div class="bar"><span>${b[0]}</span><div class="b"><i style="width:0;background:${b[2]}" data-w="${b[1]}"></i></div><span class="v">${b[1]===60?'≈ ':''}${b[1]} %</span></div>`).join('');
 
 // Embalse: partes del IPA cargados en Fuentes (cita «… (nivel 145,40 m · aportes 56,99 m³/s). 16/11/2026.»)
 let ipa=[];
@@ -251,7 +251,7 @@ function ponFuentes(F){
  document.getElementById('bolSub').textContent=Bo.length?`Último: n.º ${Bo[Bo.length-1][0]} del ${Bo[Bo.length-1][1]}.`:'Boletines: s/d (revisar).';
  document.getElementById('bol').innerHTML=Bo.map(b=>`<div title="Boletín n.º ${b[0]} · ${b[1]}" style="border-radius:10px;padding:8px 0;text-align:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#0A5E4E,#0F9D79)">N.º ${b[0]}<br>100 %</div>`).join('');
 }
-const hitos=[['24/06/2026','OPS: transición hacia El Niño; análisis de situación de salud pública','#2A7AD6'],['04/09/2026','Primer boletín DNPH: fase El Niño, 100 % de permanencia','#0F9D79'],['16/10/2026','OPS reporte 2: NOAA 83 % de intensidad histórica','#F47B00'],['02/11/2026','SMN: fase cálida de fuerte intensidad','#D6338A'],['18/11/2026','OPS reporte 3: ≈ 60 %; OMM prevé el pico en diciembre','#A33EC4'],['19/11/2026','Boletín DNPH n.º 12: lluvias superiores a lo normal en el centro y norte de Patagonia Central','#2F5BEA'],['24/11/2026','AFE-SINAME, informe ENOS de noviembre: El Niño fuerte; más de 95 % de probabilidad de llegar a muy fuerte en nov-dic-ene','#F47B00'],['27/11/2026','SNMF: «Aviso» por condiciones de peligro de incendio que incluye el noreste de Chubut (27/11 al 01/12)','#D32F2F'],['03/12/2026','Boletín DNPH n.º 14: sigue 100 % de permanencia en El Niño (pronósticos al 01/12)','#0F9D79']];
+const hitos=[['24/06/2026','OPS: transición hacia El Niño; análisis de situación de salud pública','#2A7AD6'],['04/09/2026','Primer boletín DNPH: fase El Niño, 100 % de permanencia','#0F9D79'],['16/10/2026','OPS reporte 2: NOAA 83 % de intensidad histórica','#F47B00'],['02/11/2026','SMN: fase cálida de fuerte intensidad','#D6338A'],['18/11/2026','OPS reporte 3: ≈ 60 %; OMM prevé el pico en diciembre','#A33EC4'],['19/11/2026','Boletín DNPH n.º 12: lluvias superiores a lo normal en el centro y norte de Patagonia Central','#2F5BEA'],['24/11/2026','AFE-SINAME, informe ENOS de noviembre: El Niño fuerte; más de 95 % de probabilidad de llegar a muy fuerte en nov-dic-ene','#F47B00'],['27/11/2026','SNMF: «Aviso» por condiciones de peligro de incendio que incluye el noreste de Chubut (27/11 al 01/12)','#D32F2F'],['03/12/2026','Boletín DNPH n.º 14: sigue 100 % de permanencia en El Niño (pronósticos al 01/12)','#0F9D79'],['08/12/2026','OPS actualiza el análisis de situación de salud pública: El Niño consolidado y en intensificación; mayor riesgo para la salud hasta fines de 2027','#2A7AD6']];
 document.getElementById('tl').innerHTML=hitos.map(h=>`<li style="--c:${h[2]}"><b>${h[0]}</b>${h[1]}</li>`).join('');
 
 void Array.from({length:0},(_,i)=>`<div style="border-radius:10px;padding:8px 0;text-align:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#0A5E4E,#0F9D79)">N.º ${i+1}<br>100 %</div>`).join('');
