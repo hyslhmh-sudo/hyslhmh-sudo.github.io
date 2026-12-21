@@ -124,8 +124,8 @@ footer{text-align:center;padding:10px 0 20px}footer img{width:66%;max-width:520p
   <section class="hero">
     <div>
       <div style="font-size:13px;font-weight:700;color:#C9D3E7" id="faseTit">FASE ACTUAL · boletín DNPH N.º 14 · 03/12/2026</div>
-      <div class="big">Fase El Niño, 100 % de permanencia hasta enero</div>
-      <p>Probabilidad de que siga en El Niño en noviembre-diciembre-enero 2026/27. La aguja indica la fase, no la intensidad.</p>
+      <div class="big">Fase El Niño, 100 % de permanencia hasta febrero</div>
+      <p>Probabilidad de que siga en El Niño en diciembre-enero-febrero 2026/27 (boletín DNPH N.º 16). La aguja indica la fase, no la intensidad.</p>
     </div>
     <svg class="gauge" viewBox="0 0 300 175" role="img" aria-label="Aguja en El Niño">
       <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#2A7AD6"/><stop offset=".5" stop-color="#C9D3E7"/><stop offset="1" stop-color="#F47B00"/></linearGradient></defs>
@@ -179,9 +179,9 @@ footer{text-align:center;padding:10px 0 20px}footer img{width:66%;max-width:520p
       <p class="src"><span class="tag">MEJORA</span> CIIFEN, boletín de noviembre (19/11/2026): para dic-ene-feb, 80 % de probabilidad de evento muy fuerte.</p>
     </section>
     <section class="card">
-      <h2>Lluvias esperadas · nov-dic-ene</h2>
+      <h2>Lluvias esperadas · dic-ene-feb</h2>
       <div class="chips"><span class="chip">Inferior a lo normal</span><span class="chip">Normal</span><span class="chip on">Superior a lo normal</span></div>
-      <p class="src">Pronóstico trimestral por cuencas, boletines DNPH n.º 10 a 14 (último: 03/12/2026): lluvias superiores a lo normal más probables en Patagonia Norte, el centro y norte de Patagonia Central y el noreste de Patagonia Sur. Es probabilístico: marca tendencia, no anuncia eventos. Las alertas del día, en el SMN.</p>
+      <p class="src">Pronóstico trimestral por cuencas, boletines DNPH (último: n.º 16, 17/12/2026): para dic-ene-feb, lluvias superiores a lo normal más probables en el centro y este de Patagonia Norte, el este de Patagonia Central y el noreste de Patagonia Sur; inferiores a lo normal en el oeste de Patagonia Norte y Central. Es probabilístico: marca tendencia, no anuncia eventos. Las alertas del día, en el SMN.</p>
     </section>
   </div>
 
@@ -251,7 +251,7 @@ function ponFuentes(F){
  document.getElementById('bolSub').textContent=Bo.length?`Último: n.º ${Bo[Bo.length-1][0]} del ${Bo[Bo.length-1][1]}.`:'Boletines: s/d (revisar).';
  document.getElementById('bol').innerHTML=Bo.map(b=>`<div title="Boletín n.º ${b[0]} · ${b[1]}" style="border-radius:10px;padding:8px 0;text-align:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#0A5E4E,#0F9D79)">N.º ${b[0]}<br>100 %</div>`).join('');
 }
-const hitos=[['24/06/2026','OPS: transición hacia El Niño; análisis de situación de salud pública','#2A7AD6'],['04/09/2026','Primer boletín DNPH: fase El Niño, 100 % de permanencia','#0F9D79'],['16/10/2026','OPS reporte 2: NOAA 83 % de intensidad histórica','#F47B00'],['02/11/2026','SMN: fase cálida de fuerte intensidad','#D6338A'],['18/11/2026','OPS reporte 3: ≈ 60 %; OMM prevé el pico en diciembre','#A33EC4'],['19/11/2026','Boletín DNPH n.º 12: lluvias superiores a lo normal en el centro y norte de Patagonia Central','#2F5BEA'],['24/11/2026','AFE-SINAME, informe ENOS de noviembre: El Niño fuerte; más de 95 % de probabilidad de llegar a muy fuerte en nov-dic-ene','#F47B00'],['27/11/2026','SNMF: «Aviso» por condiciones de peligro de incendio que incluye el noreste de Chubut (27/11 al 01/12)','#D32F2F'],['03/12/2026','Boletín DNPH n.º 14: sigue 100 % de permanencia en El Niño (pronósticos al 01/12)','#0F9D79'],['08/12/2026','OPS actualiza el análisis de situación de salud pública: El Niño consolidado y en intensificación; mayor riesgo para la salud hasta fines de 2027','#2A7AD6']];
+const hitos=[['24/06/2026','OPS: transición hacia El Niño; análisis de situación de salud pública','#2A7AD6'],['04/09/2026','Primer boletín DNPH: fase El Niño, 100 % de permanencia','#0F9D79'],['16/10/2026','OPS reporte 2: NOAA 83 % de intensidad histórica','#F47B00'],['02/11/2026','SMN: fase cálida de fuerte intensidad','#D6338A'],['18/11/2026','OPS reporte 3: ≈ 60 %; OMM prevé el pico en diciembre','#A33EC4'],['19/11/2026','Boletín DNPH n.º 12: lluvias superiores a lo normal en el centro y norte de Patagonia Central','#2F5BEA'],['24/11/2026','AFE-SINAME, informe ENOS de noviembre: El Niño fuerte; más de 95 % de probabilidad de llegar a muy fuerte en nov-dic-ene','#F47B00'],['27/11/2026','SNMF: «Aviso» por condiciones de peligro de incendio que incluye el noreste de Chubut (27/11 al 01/12)','#D32F2F'],['03/12/2026','Boletín DNPH n.º 14: sigue 100 % de permanencia en El Niño (pronósticos al 01/12)','#0F9D79'],['08/12/2026','OPS actualiza el análisis de situación de salud pública: El Niño consolidado y en intensificación; mayor riesgo para la salud hasta fines de 2027','#2A7AD6'],['17/12/2026','Boletín DNPH n.º 16: 100 % de permanencia en El Niño para dic-ene-feb (pronósticos al 15/12)','#0F9D79']];
 document.getElementById('tl').innerHTML=hitos.map(h=>`<li style="--c:${h[2]}"><b>${h[0]}</b>${h[1]}</li>`).join('');
 
 void Array.from({length:0},(_,i)=>`<div style="border-radius:10px;padding:8px 0;text-align:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#0A5E4E,#0F9D79)">N.º ${i+1}<br>100 %</div>`).join('');
