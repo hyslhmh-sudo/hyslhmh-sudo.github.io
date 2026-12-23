@@ -111,6 +111,11 @@ details.tram>summary::-webkit-details-marker{display:none}details.tram>summary .
 details.tram>summary small{font-weight:600;color:var(--sub);font-size:12.5px;margin-left:auto}
 footer{text-align:center;padding:10px 0 20px}footer img{width:66%;max-width:520px;height:auto;max-height:60px;object-fit:contain}
 .vacio{color:var(--sub);font-size:13.5px}
+.fgo{padding:0;overflow:hidden;scroll-margin-top:84px}.fgo>*:not(.chead){margin-left:16px;margin-right:16px}.fgo .chead{background:linear-gradient(120deg,#904D00,#F28617)}.fgo .chead p{color:#FFF3E3}
+.fgo>.src:last-child{margin-bottom:16px}.fgo .fig{min-height:210px;margin-top:12px}
+.fnow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.fnow>div{border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.fnow b{display:block;font-size:24px;line-height:1.2}.fnow span{font-size:13px;color:var(--sub)}
+@media(max-width:520px){.fnow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -161,6 +166,20 @@ footer{text-align:center;padding:10px 0 20px}footer img{width:66%;max-width:520p
     </details>
     <details class="tram ref"><summary><span class="ms">expand_more</span>Registros a la fecha fuera del Área Programática (referencia)</summary><div class="tw"><table class="tt"><tbody id="tramosRef"></tbody></table></div></details>
     <p class="src">Fuente: Defensa Civil del Chubut<span id="rConsult" hidden></span></p>
+  </section>
+
+  <section class="card fgo" id="fuego">
+    <div class="chead">
+      <div class="kick" style="color:#fff;opacity:.9;margin:0">Noreste de Chubut</div>
+      <div class="ctit">Manejo del fuego: evolución del peligro de incendio</div>
+      <p>Nivel que el Servicio Nacional de Manejo del Fuego (SNMF) asigna a la zona en cada informe, durante su vigencia.</p>
+    </div>
+    <div class="fnow" id="fNow"></div>
+    <div class="fig"><svg id="fEv" role="img" aria-label="Nivel de peligro de incendio por informe"></svg></div>
+    <div class="leg"><span><i style="background:#FFEB3B;border:1px solid #B59B00"></i>Nota</span><span><i style="background:#F0A030"></i>Aviso</span><span><i style="background:#E53935"></i>Alerta</span><span><i style="background:#7C8CA6"></i>Informe Región Patagonia (sin nivel)</span></div>
+    <p class="src" style="text-align:center">Los espacios vacíos son días sin informe cargado: no significan que no haya habido peligro.</p>
+    <details class="tram"><summary><span class="ms">expand_more</span>Qué dice cada informe<small id="fCnt"></small></summary><div class="tw"><table class="tt"><thead><tr><th>Publicado</th><th>Informe y vigencia</th><th>Nivel</th><th>Resumen para la zona</th></tr></thead><tbody id="fTab"></tbody></table></div></details>
+    <p class="src">Fuente: SNMF, Agencia Federal de Emergencias. Las zonas son orientativas. <a href="fuentes.html#g-fuego">Leer los informes</a></p>
   </section>
 
   <section class="card">
@@ -237,7 +256,44 @@ const draw=()=>{if(!ipa.length){s.innerHTML='';return;}const W=s.clientWidth,H=s
  ${ipa.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[1])}" r="${i===L?6:4}" fill="${i===L?'#0F9D79':'#2A7AD6'}"/>${(!sm||i%2===L%2)?`<text x="${x(i)}" y="${H-10}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${p[0]}</text>`:''}`).join('')}
  <text x="${x(L)-8}" y="${y(ipa[L][1])-12}" font-size="13" font-weight="800" text-anchor="end" fill="#0F9D79">${k} m</text>`;};
 new ResizeObserver(draw).observe(s);
+// Manejo del fuego: se arma solo con los informes de Fuentes, subtema «Manejo del fuego» (cita que termina en dd/mm/aaaa).
+const FC={Nota:['#FFEB3B','#5C4A00',1],Aviso:['#F0A030','#8A4B00',2],Alerta:['#E53935','#B71C1C',3]};
+let fgo=[];
+const DIA=864e5,f2=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+function leeFuego(x){
+ const c=String(x.cita||''),p=c.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\.?\s*$/);if(!p)return null;
+ const pub=D(+p[1],+p[2],+p[3]),pais=/Condiciones de peligro/i.test(c);let a=pub,b=pub,m;
+ if(m=c.match(/vigencia\s+(?:del\s+)?(\d{1,2})(?:\/(\d{1,2}))?\s+al\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i)){b=D(+m[3],+m[4],+m[5]);a=D(+m[1],+(m[2]||m[4]),+m[5]);if(a>b)a=D(+m[1],+(m[2]||m[4]),+m[5]-1);}
+ else if(m=c.match(/Patagonia,\s*(\d{1,2})\s+al\s+(\d{1,2})\s+de/i)){a=pub;const d=new Date(pub);b=new Date(d.getFullYear(),d.getMonth()+(+m[2]<+m[1]?1:0),+m[2]).getTime();}
+ const n=(String(x.nota||'').match(/noreste de Chubut dentro de la zona de «([^»]+)»/i)||[])[1]||'';
+ return {pub,a,b,pais,niv:FC[n]?n:'',nota:String(x.nota||'').split('\n')[0].replace(/^Último a la fecha\.\s*/,''),fp:p[0].replace(/\.\s*$/,'')};
+}
+const fs=document.getElementById('fEv');
+function drawFuego(){
+ if(!fgo.length){fs.innerHTML='';return;}
+ const W=fs.clientWidth,H=fs.clientHeight,l=62,r=14,t=12,b=28,hoy=D(new Date().getDate(),new Date().getMonth()+1,new Date().getFullYear());
+ const mn=Math.min(...fgo.map(f=>f.a))-DIA,mx=Math.max(hoy,...fgo.map(f=>f.b))+2*DIA,x=v=>l+(v-mn)/(mx-mn)*(W-l-r),rh=(H-t-b)/4,y=k=>t+k*rh;
+ let g='';['Alerta','Aviso','Nota','Región'].forEach((n,k)=>{g+=`<rect x="${l}" y="${y(k)+2}" width="${W-l-r}" height="${rh-4}" rx="6" fill="currentColor" opacity=".05"/><text x="${l-8}" y="${y(k)+rh/2+4}" font-size="12.5" font-weight="700" text-anchor="end" fill="currentColor">${n}</text>`;});
+ const paso=Math.max(1,Math.ceil((mx-mn)/DIA/Math.max(3,Math.floor((W-l-r)/62))));for(let v=mn+DIA;v<=mx-DIA;v+=paso*DIA)g+=`<text x="${x(v+DIA/2)}" y="${H-8}" font-size="11.5" text-anchor="middle" fill="currentColor" opacity=".7">${f2(v)}</text>`;
+ fgo.forEach(f=>{const k=f.pais?(f.niv?3-FC[f.niv][2]:-1):3;if(k<0)return;const x0=x(f.a),w=Math.max(8,x(f.b+DIA)-x0-2),c=f.pais?FC[f.niv]:['#7C8CA6','#4B5B73'];
+  g+=`<rect x="${x0}" y="${y(k)+7}" width="${w}" height="${rh-14}" rx="6" fill="${c[0]}" stroke="${c[1]}"><title>${f.pais?f.niv:'Informe Región Patagonia'} · ${f2(f.a)} al ${f2(f.b)}</title></rect>`;});
+ const xh=x(hoy+DIA/2);g+=`<line x1="${xh}" x2="${xh}" y1="${t}" y2="${H-b}" stroke="#2F5BEA" stroke-width="2" stroke-dasharray="4 3"/><text x="${xh-5}" y="${t+12}" font-size="12" font-weight="800" text-anchor="end" fill="#2F5BEA">Hoy</text>`;
+ fs.innerHTML=g;
+}
+new ResizeObserver(drawFuego).observe(fs);
+function ponFuego(F){
+ fgo=(F||[]).filter(x=>x.subtema==='Manejo del fuego').map(leeFuego).filter(Boolean).sort((a,b)=>b.pub-a.pub);
+ const sec=document.getElementById('fuego');sec.hidden=!fgo.length;if(!fgo.length)return;
+ const N=fgo.filter(f=>f.pais&&f.niv),u=N[0],ant=N[1],vig=u&&Date.now()<u.b+DIA;
+ const caja=(f,t)=>f?`<div style="border-color:${FC[f.niv][0]}"><span>${t}</span><b>${f.niv}</b><span>${f2(f.a)} al ${f2(f.b)}</span></div>`:'';
+ document.getElementById('fNow').innerHTML=caja(ant,'Informe anterior')+caja(u,vig?'Informe vigente':'Último informe (vencido)');
+ document.getElementById('fCnt').textContent=fgo.length+' informes';
+ document.getElementById('fTab').innerHTML=fgo.map(f=>`<tr><td class="fe">${f.fp}</td><td><b>${f.pais?'Condiciones de peligro en el país':'Región Patagonia'}</b><br>${f2(f.a)} al ${f2(f.b)}</td><td>${f.niv?`<span class="cp" style="background:${FC[f.niv][0]};color:${f.niv==='Alerta'?'#fff':'#3A2A00'}">${f.niv}</span>`:f.pais?'s/d (revisar)':'—'}</td><td>${Es(f.nota)}</td></tr>`).join('');
+ drawFuego();ponHitos();
+ if(location.hash==='#fuego'&&!ponFuego.ya){ponFuego.ya=1;requestAnimationFrame(()=>sec.scrollIntoView({block:'start'}));}
+}
 function ponFuentes(F){
+ ponFuego(F);
  const B=(F||[]).filter(x=>x.subtema==='Boletines y partes de monitoreo');
  const fecha=c=>(String(c||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\.?\s*$/)||[]);
  const ts=c=>{const m=fecha(c);return m.length?new Date(+m[3],+m[2]-1,+m[1]).getTime():0};
@@ -252,7 +308,13 @@ function ponFuentes(F){
  document.getElementById('bol').innerHTML=Bo.map(b=>`<div title="Boletín n.º ${b[0]} · ${b[1]}" style="border-radius:10px;padding:8px 0;text-align:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#0A5E4E,#0F9D79)">N.º ${b[0]}<br>100 %</div>`).join('');
 }
 const hitos=[['24/06/2026','OPS: transición hacia El Niño; análisis de situación de salud pública','#2A7AD6'],['04/09/2026','Primer boletín DNPH: fase El Niño, 100 % de permanencia','#0F9D79'],['16/10/2026','OPS reporte 2: NOAA 83 % de intensidad histórica','#F47B00'],['02/11/2026','SMN: fase cálida de fuerte intensidad','#D6338A'],['18/11/2026','OPS reporte 3: ≈ 60 %; OMM prevé el pico en diciembre','#A33EC4'],['19/11/2026','Boletín DNPH n.º 12: lluvias superiores a lo normal en el centro y norte de Patagonia Central','#2F5BEA'],['24/11/2026','AFE-SINAME, informe ENOS de noviembre: El Niño fuerte; más de 95 % de probabilidad de llegar a muy fuerte en nov-dic-ene','#F47B00'],['27/11/2026','SNMF: «Aviso» por condiciones de peligro de incendio que incluye el noreste de Chubut (27/11 al 01/12)','#D32F2F'],['03/12/2026','Boletín DNPH n.º 14: sigue 100 % de permanencia en El Niño (pronósticos al 01/12)','#0F9D79'],['08/12/2026','OPS actualiza el análisis de situación de salud pública: El Niño consolidado y en intensificación; mayor riesgo para la salud hasta fines de 2027','#2A7AD6'],['17/12/2026','Boletín DNPH n.º 16: 100 % de permanencia en El Niño para dic-ene-feb (pronósticos al 15/12)','#0F9D79']];
-document.getElementById('tl').innerHTML=hitos.map(h=>`<li style="--c:${h[2]}"><b>${h[0]}</b>${h[1]}</li>`).join('');
+// Los niveles de peligro de incendio del SNMF se suman solos a los hitos.
+function ponHitos(){
+ const N=fgo.filter(f=>f.pais&&f.niv),k=s=>s.split('/').reverse().join('');
+ const L=N.length?hitos.filter(h=>!/^SNMF:/.test(h[1])).concat(N.map(f=>[f.fp,`SNMF: «${f.niv}» por peligro de incendio que incluye el noreste de Chubut (${f2(f.a)} al ${f2(f.b)})`,'#F28617'])):hitos;
+ document.getElementById('tl').innerHTML=L.slice().sort((a,b)=>k(a[0])<k(b[0])?-1:k(a[0])>k(b[0])?1:0).map(h=>`<li style="--c:${h[2]}"><b>${h[0]}</b>${h[1]}</li>`).join('');
+}
+ponHitos();
 
 void Array.from({length:0},(_,i)=>`<div style="border-radius:10px;padding:8px 0;text-align:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#0A5E4E,#0F9D79)">N.º ${i+1}<br>100 %</div>`).join('');
 

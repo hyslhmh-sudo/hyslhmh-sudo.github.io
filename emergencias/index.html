@@ -521,6 +521,7 @@ const MODS = [
   { k: 'roles', grupo: 'gem', t: 'Roles de llamada', r: 'Protocolos de comunicación interna, externa, mixta y con la comunidad: quién llama a quién.', d: 'Protocolos de comunicación interna, externa, mixta y con la comunidad: quién llama, a qué número y qué avisa, por establecimiento y turno.', ico: 'phone_in_talk', href: 'roles-llamada.html', flag: null, bg: 'linear-gradient(120deg,#7A1F3D 0%,#C2185B 100%)' },
   // 23/11/2026 · Evolución del evento El Niño (Belén: «tarjeta antes de 1 · Preparación, que se pueda tocar para entrar y ver el tablero»). Todos los usuarios; solo lectura.
   { k: 'elnino', grupo: 'evol', t: 'Evolución del evento · El Niño', r: 'Fase, intensidad, embalse Ameghino y estado de rutas del área.', d: 'Avance de El Niño en Argentina y Chubut: fase, embalse y rutas (Defensa Civil).', ico: 'monitoring', href: 'elnino.html', flag: null },
+  { k: 'evofuego', grupo: 'evol', t: 'Evolución · Manejo del fuego', r: 'Nivel de peligro de incendio, informe por informe.', d: 'Nivel de peligro de incendio en el noreste de Chubut, informe por informe (SNMF).', ico: 'local_fire_department', href: 'elnino.html#fuego', flag: null },
   { k: 'control', grupo: 'gem', t: 'Tablero de control', r: 'Estado general, por unidad y por establecimiento.', d: 'Estado general, por unidad y por establecimiento.', ico: 'dashboard', href: 'control.html', flag: 'tablero', bg: 'linear-gradient(120deg,#0D313F 0%,#1B7A8C 100%)' }
 ];
 // 14/11/2026 13:27 (Belén: «revisar colores para que no se repitan tanto; incorporar anaranjados, amarillos, fucsia»).
@@ -528,7 +529,7 @@ const MODS = [
 const COLOR_TJ = {
   ficha: ['#172B4D', '#2F5BEA'], starh: ['#7A2E0E', '#E8590C'], ish: ['#0B4F6C', '#1689B8'], phr: ['#3B2A7A', '#6A4FD8'], imp: ['#1B5E20', '#2E9E4F'],
   estab: ['#7A5200', '#E0A100'], deriv: ['#7A1150', '#D6338A'], red: ['#0D4D40', '#14967A'], coe: ['#5B1F7A', '#A33FC4'], anexos: ['#6B2D0B', '#C2571A'], transp: ['#123E7A', '#2A7BD6'], carto: ['#0B4A42', '#0F9D7A'], vuln: ['#4A1F6B', '#8A3FB8'], control: ['#8A4A00', '#F57C00'],
-  subcom: ['#3D5A0F', '#7CB342'], evac: ['#8E1B1B', '#D32F2F'], elnino: ['#0A5E4E', '#2A7AD6'], fuentes: ['#2B3A55', '#4B6A9B'], agenda: ['#0D3B66', '#1C6FB8']
+  subcom: ['#3D5A0F', '#7CB342'], evac: ['#8E1B1B', '#D32F2F'], elnino: ['#0A5E4E', '#2A7AD6'], evofuego: ['#904D00', '#F28617'], fuentes: ['#2B3A55', '#4B6A9B'], agenda: ['#0D3B66', '#1C6FB8']
 };
 MODS.forEach(m => { const c = COLOR_TJ[m.k]; if (c) { m.bg = `linear-gradient(120deg,${c[0]} 0%,${c[1]} 100%)`; m.c = c[1]; } });
 // Mi perfil (Administración): accesos directos a los documentos de trabajo.
@@ -873,7 +874,7 @@ function pintar() {
   const RURALES = ['HOSPITAL RURAL GAIMAN', 'HOSPITAL RURAL DOLAVON', 'HOSPITAL RURAL LAS PLUMAS', 'HOSPITAL RURAL PASO DE INDIOS', 'HOSPITAL RURAL CAMARONES', 'PUESTO SANITARIO 28 DE JULIO', 'PUESTO SANITARIO DIQUE FLORENTINO AMEGHINO', 'PUESTO SANITARIO CERRO CÓNDOR', 'PUESTO SANITARIO LOS ALTARES', 'PUESTO SANITARIO EL MIRASOL', 'PUESTO SANITARIO GARAYALDE'];
   const esReferenteRural = !!(u && (u.estab || []).some(e => RURALES.indexOf(String(e).toUpperCase()) >= 0));
   // 30/11/2026 · «Reuniones, acuerdos y documentos» (red): solo Administración (Belén: «pasar todo a Administración»).
-  const VIS = !u ? [] : ['elnino', 'agenda', 'phr', 'estab', 'transp', 'carto', 'deriv', 'subcom', 'sc6', 'red' /* 02/12/2026 · Belén: Reuniones, acuerdos y documentos en edición para todos, desde el 19/11 (lo anterior, solo Administración) */, /* 01/12/2026 · Belén: «anexos por hospital veo solo yo hasta nuevo aviso» (para volver: agregar 'anexos' acá y poner false en anexos.html) */ 'coe', 'fuentes', 'imp', 'starh', 'ish'].concat(esReferenteRural ? ['ficha'] : []).concat(['vuln']) /* 30/11/2026 · Vulnerabilidad: la ven todos */.concat(['pac']) /* 30/11/2026 · cantidades de pacientes: todos */; // 15/11/2026 · Vulnerabilidad social: solo con permiso
+  const VIS = !u ? [] : ['elnino', 'evofuego', 'agenda', 'phr', 'estab', 'transp', 'carto', 'deriv', 'subcom', 'sc6', 'red' /* 02/12/2026 · Belén: Reuniones, acuerdos y documentos en edición para todos, desde el 19/11 (lo anterior, solo Administración) */, /* 01/12/2026 · Belén: «anexos por hospital veo solo yo hasta nuevo aviso» (para volver: agregar 'anexos' acá y poner false en anexos.html) */ 'coe', 'fuentes', 'imp', 'starh', 'ish'].concat(esReferenteRural ? ['ficha'] : []).concat(['vuln']) /* 30/11/2026 · Vulnerabilidad: la ven todos */.concat(['pac']) /* 30/11/2026 · cantidades de pacientes: todos */; // 15/11/2026 · Vulnerabilidad social: solo con permiso
   const OTRO_TXT = { imp: 'Formularios PHR, en blanco o con lo cargado.' };
   // 13/11/2026 · Inicio más compacto (Belén: «más intuitiva, cómoda»): mientras el Tablero de control está en revisión va como tarjeta chica en «COEsp, documentos y apoyo».
   const CTRL_CHICO = { grupo: 'gem', t: 'Tablero de control (en revisión)', c: '#F57C00', cc: '#FFF0E0' };
