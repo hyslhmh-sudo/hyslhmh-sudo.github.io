@@ -327,6 +327,8 @@ function seriesHtml(lista) {
   return orden.map(k => { const x = S2[k], u = x.l[0];
     return `<details class="serie"><summary><span class="ms" style="color:#2F5BEA">description</span><span class="st"><b>${E(x.s.tipo)} · ${E(x.s.org)}</b><small>Último: ${E(detalleUlt(u))}</small></span><b class="n">${x.l.length}</b><span class="ms fl">expand_more</span></summary><ol>${x.l.map(f => itemHtml(f, { sinDest: true })).join('')}</ol></details>`; }).join('');
 }
+// 22/12/2026 · Los informes de manejo del fuego se ven también en «Situación actual», con los demás boletines.
+const informesFuego = l => l.filter(f => subDe(f) === 'Manejo del fuego' && fechaDe(f));
 const abierto = () => false; // 14/11/2026 · Todas cerradas hasta que se tocan (regla de Belén).
 const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 let consulta = '';
@@ -355,6 +357,7 @@ function pintar(lista, nota) {
     const dest = lista.filter(esDest);
     const emp = dest.length ? `<section class="empezar"><h2><span class="ms">star</span>Para empezar</h2><p>Si es la primera vez, empezá por acá.</p><ol>${dest.map(f => itemHtml(f, { sinDest: true, grupo: true })).join('')}</ol></section>` : '';
     const g = {}; lista.forEach(f => { const k = grupoDe(f).k; (g[k] = g[k] || []).push(f); });
+    g.situacion = (g.situacion || []).concat(informesFuego(lista)); if (!g.situacion.length) delete g.situacion;
     Object.keys(g).forEach(k => { g[k] = g[k].filter(esDest).concat(g[k].filter(f => !esDest(f))); });
     cuerpo = emp + GRUPOS.filter(G => g[G.k]).map(G => `<section class="grupo gc" id="g-${G.k}" style="--c1:${G.c[0]};--c2:${G.c[1]};--c3:${G.c[2]}"><details class="gr" data-k="${G.k}"${abierto() ? ' open' : ''}><summary><h2><span class="ico"><span class="ms">${G.ico}</span></span>${E(G.t)}<b class="n">${g[G.k].length}</b><span class="ms fl">expand_more</span></h2><p class="gr-d">${E(G.d)}</p></summary><div class="gr-c">${cuerpoGrupo(G, g[G.k], '')}</div></details></section>`).join('');
   }

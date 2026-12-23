@@ -400,6 +400,12 @@ dialog#dlgNov[open]{display:flex;flex-direction:column;max-height:90dvh}
 #boletines .bo-ult .ms,#boletines .bo-ult .ab{color:#1689B8!important}
 #boletines .bo-emb .ms,#boletines .bo-emb .ab{color:#1B6FB0!important}
 #boletines .bo-ult:hover,#boletines .bo-emb:hover{border-color:#1689B8!important}
+#boletines .bo-cab-f{margin-top:10px}
+#boletines .bo-cab-f b,#boletines .bo-cab-f b .ms{color:#904D00!important}
+#boletines .bo-cab-f a{background:#904D00!important;border-color:#904D00!important}
+#boletines .bo-ult.bo-fue{border-color:#F5C99A!important;color:#6B3900!important}
+#boletines .bo-ult.bo-fue .ms,#boletines .bo-ult.bo-fue .ab{color:#C25E00!important}
+#boletines .bo-ult.bo-fue:hover{border-color:#F28617!important}
 /* 13/11/2026 22:33 (Belén: «esto debería destacarse»): la línea de Alertas SMN se ve como franja de estado. Sin alertas: verde (situación normal);
    si no se pudo consultar: naranja; con alertas: las tarjetas del color del nivel del SMN. */
 #alertasSmn .al-ok{background:#E9F7EE!important;border:1.5px solid #8FD0A6!important;border-left:7px solid #2E7D32!important;border-radius:14px!important;padding:12px 16px!important;font-size:15px!important;color:#14401F!important;box-shadow:0 1px 4px rgba(46,125,50,.15)}
@@ -474,7 +480,7 @@ dialog#dlgNov[open]{display:flex;flex-direction:column;max-height:90dvh}
   <section id="rutasDc" class="oculto" aria-label="Estado de rutas · Defensa Civil Chubut"></section>
   <div id="arriba">
     <section id="agenda" class="oculto" aria-label="Agenda de reuniones"></section>
-    <section id="boletines" class="oculto" aria-label="Boletines El Niño"></section>
+    <section id="boletines" class="oculto" aria-label="Boletines El Niño y manejo del fuego"></section>
   </div>
   <div id="rejilla"></div>
 </main>
@@ -721,6 +727,18 @@ function boletinesHtml(docs) {
   return `<div class="bo-cab"><b><span class="ms">thunderstorm</span>El Niño · Boletines y embalse</b><a href="fuentes.html#sub-boletines-y-partes-de-monitoreo" title="Todos en Fuentes › Boletines y partes de monitoreo"><span class="ms">folder_open</span>Ver todos</a><a href="${E(BO_CARPETA)}" target="_blank" rel="noopener"><span class="ms">cloud</span>Boletines</a><a href="${E(BO_CARPETA_EMB)}" target="_blank" rel="noopener"><span class="ms">cloud</span>Embalse</a></div>
     <div class="bo-fila">${u ? `<a class="bo-ult" href="${E(u.Enlace)}" target="_blank" rel="noopener" title="${E(u['Título'])}"><span class="ms">description</span><span class="t"><b>${E(corto(u))}</b><small>Último publicado · ${E(u.Fecha || 's/d')}</small></span><span class="ms ab">open_in_new</span></a>` : ''}${emb}</div>`;
 }
+// 22/12/2026 · Manejo del fuego en el inicio: último informe de cada serie del SNMF (Fuentes, subtema «Manejo del fuego», citas que terminan en dd/mm/aaaa).
+function fuegoHtml(f) {
+  const fe = x => (String(x.cita || '').match(/(\d{1,2}\/\d{1,2}\/\d{4})\.?\s*$/) || [])[1] || '';
+  const L = (f || []).filter(x => x.subtema === 'Manejo del fuego' && fe(x)).sort((a, b) => boFecha(fe(b)) - boFecha(fe(a)));
+  if (!L.length) return '';
+  const pel = L.find(x => /Condiciones de peligro/i.test(x.cita)), reg = L.find(x => /Regi[oó]n Patagonia/i.test(x.cita));
+  const niv = x => (String(x.nota || '').match(/noreste de Chubut dentro de la zona de «([^»]+)»/i) || [])[1] || '';
+  const vig = x => (String(x.cita).match(/vigencia\s+(?:del\s+)?([\d/]+ al [\d/]+)/i) || String(x.cita).match(/Patagonia,\s*(\d{1,2} al \d{1,2} de [a-zé]+)/i) || [])[1] || '';
+  const tj = (x, ico, t) => x ? `<a class="bo-ult bo-fue" href="${E(x.archivo || 'fuentes.html#g-fuego')}"${x.archivo ? ' target="_blank" rel="noopener"' : ''} title="${E(x.cita)}"><span class="ms">${ico}</span><span class="t"><b>${E(t)}</b><small>${vig(x) ? 'Vigencia: ' + E(vig(x)) : 'Publicado el ' + E(fe(x))}</small></span><span class="ms ab">${x.archivo ? 'open_in_new' : 'chevron_right'}</span></a>` : '';
+  return `<div class="bo-cab bo-cab-f"><b><span class="ms">local_fire_department</span>Manejo del fuego</b><a href="fuentes.html#g-fuego" title="Todos en Fuentes › Manejo del fuego"><span class="ms">folder_open</span>Ver todos</a></div>
+    <div class="bo-fila">${tj(pel, 'local_fire_department', 'Peligro de incendio' + (pel && niv(pel) ? ' · NE de Chubut: ' + niv(pel) : ''))}${tj(reg, 'description', 'Informe Región Patagonia')}</div>`;
+}
 async function boletines(u) {
   const box = $('#boletines');
   if (!u || S.DEMO) { box.classList.add('oculto'); BO_TK = ''; return; }
@@ -728,7 +746,7 @@ async function boletines(u) {
   // Se leen de la acción fuentes y se adaptan a la forma que espera boletinesHtml. Abren el archivo (Administración) o la página Fuentes.
   const aDocs = f => (f || []).filter(x => x.subtema === 'Boletines y partes de monitoreo').map(x => ({ 'Sección': 'Z', 'Título': String(x.cita || '').replace(/^.*?\.\s+(?=(Bolet|Pron|Parte))/, ''),
     Fecha: (String(x.cita || '').match(/(\d{1,2}\/\d{1,2}\/\d{4})\.?\s*$/) || [])[1] || '', Enlace: x.archivo || 'fuentes.html#sub-boletines-y-partes-de-monitoreo' }));
-  const c = S.store.get('fuentes.bo', null), pon = f => { const x = boletinesHtml(aDocs(f)); box.innerHTML = x; box.classList.toggle('oculto', !x); };
+  const c = S.store.get('fuentes.bo', null), pon = f => { const x = boletinesHtml(aDocs(f)) + fuegoHtml(f); box.innerHTML = x; box.classList.toggle('oculto', !x); };
   if (c) pon(c);
   if (BO_TK === S.sesion.token() || !navigator.onLine) return;
   BO_TK = S.sesion.token();
