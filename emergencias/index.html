@@ -737,7 +737,7 @@ function fuegoHtml(f) {
   const niv = x => (String(x.nota || '').match(/noreste de Chubut dentro de la zona de «([^»]+)»/i) || [])[1] || '';
   const vig = x => (String(x.cita).match(/vigencia\s+(?:del\s+)?([\d/]+ al [\d/]+)/i) || String(x.cita).match(/Patagonia,\s*(\d{1,2} al \d{1,2} de [a-zé]+)/i) || [])[1] || '';
   const tj = (x, ico, t) => x ? `<a class="bo-ult bo-fue" href="${E(x.archivo || 'fuentes.html#g-fuego')}"${x.archivo ? ' target="_blank" rel="noopener"' : ''} title="${E(x.cita)}"><span class="ms">${ico}</span><span class="t"><b>${E(t)}</b><small>${vig(x) ? 'Vigencia: ' + E(vig(x)) : 'Publicado el ' + E(fe(x))}</small></span><span class="ms ab">${x.archivo ? 'open_in_new' : 'chevron_right'}</span></a>` : '';
-  return `<div class="bo-cab bo-cab-f"><b><span class="ms">local_fire_department</span>Manejo del fuego</b><a href="fuentes.html#g-fuego" title="Todos en Fuentes › Manejo del fuego"><span class="ms">folder_open</span>Ver todos</a></div>
+  return `<div class="bo-cab bo-cab-f"><b><span class="ms">local_fire_department</span>Manejo del fuego</b><a href="https://incendios.info/?cam=-68.3_-44_5.3_0_0" target="_blank" rel="noopener" title="Focos de calor en Chubut, por satélite (Incendios.info, datos de NASA FIRMS)"><span class="ms">satellite_alt</span>Chubut en vivo</a><a href="elnino.html#fuego"><span class="ms">monitoring</span>Evolución</a><a href="fuentes.html#g-fuego" title="Todos en Fuentes › Manejo del fuego"><span class="ms">folder_open</span>Ver todos</a></div>
     <div class="bo-fila">${tj(pel, 'local_fire_department', 'Peligro de incendio' + (pel && niv(pel) ? ' · NE de Chubut: ' + niv(pel) : ''))}${tj(reg, 'description', 'Informe Región Patagonia')}</div>`;
 }
 async function boletines(u) {

@@ -113,6 +113,8 @@ footer{text-align:center;padding:10px 0 20px}footer img{width:66%;max-width:520p
 .vacio{color:var(--sub);font-size:13.5px}
 .fgo{padding:0;overflow:hidden;scroll-margin-top:84px}.fgo>*:not(.chead){margin-left:16px;margin-right:16px}.fgo .chead{background:linear-gradient(120deg,#904D00,#F28617)}.fgo .chead p{color:#FFF3E3}
 .fgo>.src:last-child{margin-bottom:16px}.fgo .fig{min-height:210px;margin-top:12px}
+.fvivo{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:14px;font-size:14px}
+.fvivo a{display:inline-flex;align-items:center;gap:6px;background:#904D00;color:#fff;font-weight:700;text-decoration:none;border-radius:10px;padding:8px 12px}.fvivo a:hover{background:#6B3900}
 .fnow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.fnow>div{border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
 .fnow b{display:block;font-size:24px;line-height:1.2}.fnow span{font-size:13px;color:var(--sub)}
 @media(max-width:520px){.fnow{grid-template-columns:1fr}}
@@ -174,6 +176,8 @@ footer{text-align:center;padding:10px 0 20px}footer img{width:66%;max-width:520p
       <div class="ctit">Manejo del fuego: evolución del peligro de incendio</div>
       <p>Nivel que el Servicio Nacional de Manejo del Fuego (SNMF) asigna a la zona en cada informe, durante su vigencia.</p>
     </div>
+    <div class="fvivo"><b>Focos de calor en vivo</b><a href="https://incendios.info/?cam=-68.3_-44_5.3_0_0" target="_blank" rel="noopener"><span class="ms">satellite_alt</span>Todo Chubut</a><a href="https://incendios.info/?cam=-66_-43.5_6.8_0_0" target="_blank" rel="noopener"><span class="ms">satellite_alt</span>VIRCH y costa</a><a href="https://incendios.info/?cam=-71.4_-42.8_7.5_0_0" target="_blank" rel="noopener"><span class="ms">satellite_alt</span>Cordillera</a></div>
+    <p class="src" style="text-align:center">Mapa de Incendios.info con datos satelitales de NASA FIRMS; no es un sitio oficial. Un foco de calor no siempre es un incendio.</p>
     <div class="fnow" id="fNow"></div>
     <div class="fig"><svg id="fEv" role="img" aria-label="Nivel de peligro de incendio por informe"></svg></div>
     <div class="leg"><span><i style="background:#FFEB3B;border:1px solid #B59B00"></i>Nota</span><span><i style="background:#F0A030"></i>Aviso</span><span><i style="background:#E53935"></i>Alerta</span><span><i style="background:#7C8CA6"></i>Informe Región Patagonia (sin nivel)</span></div>
