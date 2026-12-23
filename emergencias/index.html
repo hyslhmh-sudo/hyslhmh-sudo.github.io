@@ -401,11 +401,11 @@ dialog#dlgNov[open]{display:flex;flex-direction:column;max-height:90dvh}
 #boletines .bo-emb .ms,#boletines .bo-emb .ab{color:#1B6FB0!important}
 #boletines .bo-ult:hover,#boletines .bo-emb:hover{border-color:#1689B8!important}
 #boletines .bo-cab-f{margin-top:10px}
-#boletines .bo-cab-f b,#boletines .bo-cab-f b .ms{color:#904D00!important}
-#boletines .bo-cab-f a{background:#904D00!important;border-color:#904D00!important}
-#boletines .bo-ult.bo-fue{border-color:#F5C99A!important;color:#6B3900!important}
-#boletines .bo-ult.bo-fue .ms,#boletines .bo-ult.bo-fue .ab{color:#C25E00!important}
-#boletines .bo-ult.bo-fue:hover{border-color:#F28617!important}
+#boletines .bo-cab-f b,#boletines .bo-cab-f b .ms{color:#8E1B1B!important}
+#boletines .bo-cab-f a{background:#8E1B1B!important;border-color:#8E1B1B!important}
+#boletines .bo-ult.bo-fue{border-color:#EFA9A9!important;color:#6B1010!important}
+#boletines .bo-ult.bo-fue .ms,#boletines .bo-ult.bo-fue .ab{color:#C62828!important}
+#boletines .bo-ult.bo-fue:hover{border-color:#D32F2F!important}
 /* 13/11/2026 22:33 (Belén: «esto debería destacarse»): la línea de Alertas SMN se ve como franja de estado. Sin alertas: verde (situación normal);
    si no se pudo consultar: naranja; con alertas: las tarjetas del color del nivel del SMN. */
 #alertasSmn .al-ok{background:#E9F7EE!important;border:1.5px solid #8FD0A6!important;border-left:7px solid #2E7D32!important;border-radius:14px!important;padding:12px 16px!important;font-size:15px!important;color:#14401F!important;box-shadow:0 1px 4px rgba(46,125,50,.15)}
@@ -529,7 +529,7 @@ const MODS = [
 const COLOR_TJ = {
   ficha: ['#172B4D', '#2F5BEA'], starh: ['#7A2E0E', '#E8590C'], ish: ['#0B4F6C', '#1689B8'], phr: ['#3B2A7A', '#6A4FD8'], imp: ['#1B5E20', '#2E9E4F'],
   estab: ['#7A5200', '#E0A100'], deriv: ['#7A1150', '#D6338A'], red: ['#0D4D40', '#14967A'], coe: ['#5B1F7A', '#A33FC4'], anexos: ['#6B2D0B', '#C2571A'], transp: ['#123E7A', '#2A7BD6'], carto: ['#0B4A42', '#0F9D7A'], vuln: ['#4A1F6B', '#8A3FB8'], control: ['#8A4A00', '#F57C00'],
-  subcom: ['#3D5A0F', '#7CB342'], evac: ['#8E1B1B', '#D32F2F'], elnino: ['#0A5E4E', '#2A7AD6'], evofuego: ['#904D00', '#F28617'], fuentes: ['#2B3A55', '#4B6A9B'], agenda: ['#0D3B66', '#1C6FB8']
+  subcom: ['#3D5A0F', '#7CB342'], evac: ['#8E1B1B', '#D32F2F'], elnino: ['#0A5E4E', '#2A7AD6'], evofuego: ['#8E1B1B', '#D32F2F'], fuentes: ['#2B3A55', '#4B6A9B'], agenda: ['#0D3B66', '#1C6FB8']
 };
 MODS.forEach(m => { const c = COLOR_TJ[m.k]; if (c) { m.bg = `linear-gradient(120deg,${c[0]} 0%,${c[1]} 100%)`; m.c = c[1]; } });
 // Mi perfil (Administración): accesos directos a los documentos de trabajo.
