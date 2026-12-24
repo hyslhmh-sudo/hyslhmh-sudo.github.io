@@ -728,6 +728,13 @@ function boletinesHtml(docs) {
   return `<div class="bo-cab"><b><span class="ms">thunderstorm</span>El Niño · Boletines y embalse</b><a href="fuentes.html#sub-boletines-y-partes-de-monitoreo" title="Todos en Fuentes › Boletines y partes de monitoreo"><span class="ms">folder_open</span>Ver todos</a><a href="${E(BO_CARPETA)}" target="_blank" rel="noopener"><span class="ms">cloud</span>Boletines</a><a href="${E(BO_CARPETA_EMB)}" target="_blank" rel="noopener"><span class="ms">cloud</span>Embalse</a></div>
     <div class="bo-fila">${u ? `<a class="bo-ult" href="${E(u.Enlace)}" target="_blank" rel="noopener" title="${E(u['Título'])}"><span class="ms">description</span><span class="t"><b>${E(corto(u))}</b><small>Último publicado · ${E(u.Fecha || 's/d')}</small></span><span class="ms ab">open_in_new</span></a>` : ''}${emb}</div>`;
 }
+// 24/12/2026 · Focos de calor de las últimas 24 horas (acción focos_calor). No son focos de incendio.
+function focosHtml(d) {
+  if (!d || !d.focos) return '';
+  const t = x => { const m = String(x).match(/(\d+)-(\d+)-(\d+)[ T](\d+):(\d+)/); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : 0; };
+  const F = d.focos.filter(f => t(d.ahora) - t(f[0]) <= 864e5), a = F.filter(f => d.ap.indexOf(f[1]) >= 0).length;
+  return `<a class="bo-ult bo-fue" href="fuego.html#focos" title="Focos de calor detectados por satélite en las últimas 24 horas. No son focos de incendio."><span class="ms">satellite_alt</span><span class="t"><b style="white-space:normal">${d.sat ? `Focos de calor · 24 h: ${a} en el Área Programática y ${F.length - a} en el resto de Chubut` : 'Focos de calor · sin datos en la última consulta'}</b><small style="white-space:normal">Al ${E(d.act || 's/d')} · No son incendios confirmados</small></span><span class="ms ab">chevron_right</span></a>`;
+}
 // 22/12/2026 · Manejo del fuego en el inicio: último informe de cada serie del SNMF (Fuentes, subtema «Manejo del fuego», citas que terminan en dd/mm/aaaa).
 function fuegoHtml(f) {
   const fe = x => (String(x.cita || '').match(/(\d{1,2}\/\d{1,2}\/\d{4})\.?\s*$/) || [])[1] || '';
@@ -738,7 +745,7 @@ function fuegoHtml(f) {
   const vig = x => (String(x.cita).match(/vigencia\s+(?:del\s+)?([\d/]+ al [\d/]+)/i) || String(x.cita).match(/Patagonia,\s*(\d{1,2} al \d{1,2} de [a-zé]+)/i) || [])[1] || '';
   const tj = (x, ico, t) => x ? `<a class="bo-ult bo-fue" href="${E(x.archivo || 'fuentes.html#g-fuego')}"${x.archivo ? ' target="_blank" rel="noopener"' : ''} title="${E(x.cita)}"><span class="ms">${ico}</span><span class="t"><b>${E(t)}</b><small>${vig(x) ? 'Vigencia: ' + E(vig(x)) : 'Publicado el ' + E(fe(x))}</small></span><span class="ms ab">${x.archivo ? 'open_in_new' : 'chevron_right'}</span></a>` : '';
   return `<div class="bo-cab bo-cab-f"><b><span class="ms">local_fire_department</span>Manejo del fuego</b><a href="https://incendios.info/?cam=-68.3_-44_5.3_0_0" target="_blank" rel="noopener" title="Focos de calor en Chubut, por satélite (Incendios.info, datos de NASA FIRMS)"><span class="ms">satellite_alt</span>Chubut en vivo</a><a href="fuego.html"><span class="ms">monitoring</span>Evolución</a><a href="fuentes.html#g-fuego" title="Todos en Fuentes › Manejo del fuego"><span class="ms">folder_open</span>Ver todos</a></div>
-    <div class="bo-fila">${tj(pel, 'local_fire_department', 'Peligro de incendio' + (pel && niv(pel) ? ' · NE de Chubut: ' + niv(pel) : ''))}${tj(reg, 'description', 'Informe Región Patagonia')}</div>`;
+    <div class="bo-fila">${tj(pel, 'local_fire_department', 'Peligro de incendio' + (pel && niv(pel) ? ' · NE de Chubut: ' + niv(pel) : ''))}${tj(reg, 'description', 'Informe Región Patagonia')}${focosHtml(S.store.get('focos', null))}</div>`;
 }
 async function boletines(u) {
   const box = $('#boletines');
@@ -750,6 +757,7 @@ async function boletines(u) {
   const c = S.store.get('fuentes.bo', null), pon = f => { const x = boletinesHtml(aDocs(f)) + fuegoHtml(f); box.innerHTML = x; box.classList.toggle('oculto', !x); };
   if (c) pon(c);
   if (BO_TK === S.sesion.token() || !navigator.onLine) return;
+  const tkF = S.sesion.token(); S.api('focos_calor', {}, 60000).then(r => { if (r && r.ok && S.sesion.token() === tkF) { S.store.set('focos', r); const g = S.store.get('fuentes.bo', null); if (g) pon(g); } }).catch(() => {}); // 24/12/2026
   BO_TK = S.sesion.token();
   try { const tk0 = S.sesion.token(); const r = await S.api('fuentes', {}, 60000); if (!r.ok) throw r; if (!S.sesion.token() || S.sesion.token() !== tk0) return; S.store.set('fuentes.bo', r.fuentes); pon(r.fuentes); }
   catch (e) { if (!c) box.classList.add('oculto'); }
